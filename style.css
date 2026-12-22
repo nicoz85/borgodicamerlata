@@ -387,3 +387,24 @@ footer strong{font-family:'UnifrakturMaguntia',Georgia,serif;font-weight:400;fon
   section{padding:1.9rem 1rem 1.2rem;outline-offset:3px}
   .hero h1{font-size:3rem;padding:.3em .45em .4em}
 }
+
+/* --- Prima pagina: Fontana in copertina --- */
+.hero-home img{height:min(78vh,680px);object-position:center 36%}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:1.3rem}
+.hero-cta .cta{
+  padding:.55rem 1.9rem .55rem 1.35rem;text-decoration:none;
+  font-family:Cinzel,Georgia,serif;font-weight:700;font-size:.92rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--pergamena-chiara);
+  clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%);
+  filter:drop-shadow(2px 4px 5px rgba(0,0,0,.45));
+}
+.hero-cta .cta-rosso{background:linear-gradient(135deg,var(--rosso-chiaro),var(--rosso-scuro))}
+.hero-cta .cta-verde{background:linear-gradient(135deg,var(--verde-chiaro),var(--verde-scuro))}
+.hero-cta .cta:hover{filter:brightness(1.2) drop-shadow(2px 4px 5px rgba(0,0,0,.45));color:#fff}
+.fontana-home figure{margin:0}
+.fontana-home figure img{max-height:640px;object-fit:cover;object-position:center 30%}
+.fontana-home .cols{align-items:center}
+@media(max-width:760px){
+  .hero-home img{height:66vh;object-position:center 30%}
+  .fontana-home figure img{max-height:520px}
+}
