@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
 
 /* borgodicamerlata — identità medievale del Borgo di Camerlata
    Colori araldici: rosso e verde, con oro antico come unico accento. */
@@ -290,4 +290,100 @@ footer a:hover{color:var(--oro-chiaro);text-decoration:underline}
   html{scroll-behavior:auto}
   .card{transition:none}
   .card:hover{transform:none}
+}
+
+
+/* --- Medioevo spinto: manoscritto, stemma e gonfaloni --- */
+body{
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(185,138,47,.28), transparent 55%),
+    radial-gradient(ellipse at 0% 40%, rgba(163,22,33,.12), transparent 45%),
+    radial-gradient(ellipse at 100% 70%, rgba(20,102,63,.14), transparent 45%),
+    radial-gradient(rgba(109,14,22,.07) 1px, transparent 1.5px),
+    linear-gradient(rgba(109,91,69,.06) 1px, transparent 1px);
+  background-size:auto,auto,auto,24px 24px,100% 32px;
+}
+::-webkit-scrollbar{width:14px}
+::-webkit-scrollbar-track{background:var(--pergamena-scura)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--rosso-scuro) 50%,var(--verde-scuro) 50%);border:3px solid var(--pergamena-scura);border-radius:8px}
+
+/* Stemma bandato sopra il nome del Borgo */
+.brand{font-family:'UnifrakturMaguntia','Cinzel Decorative',Georgia,serif;font-weight:400;font-size:clamp(2.3rem,6vw,3.4rem)}
+.brand::before{
+  content:"";display:block;width:58px;height:70px;margin:0 auto .35rem;
+  background:repeating-linear-gradient(45deg,var(--rosso-scuro) 0 16px,var(--pergamena-chiara) 16px 20px,var(--verde-scuro) 20px 36px,var(--pergamena-chiara) 36px 40px);
+  clip-path:polygon(50% 100%,0 78%,0 0,100% 0,100% 78%);
+  filter:drop-shadow(0 0 0 var(--oro)) drop-shadow(0 4px 6px rgba(42,33,24,.45));
+}
+header.top{border-bottom:6px double var(--oro)}
+nav>a,nav summary{text-transform:uppercase;font-size:.88em}
+nav>a::before,nav summary::before{content:"✦ ";color:var(--oro);font-size:.75em}
+nav>a:hover::before,nav summary:hover::before,nav a[aria-current="page"]::before{color:var(--oro-chiaro)}
+
+/* Hero a tutta pagina da cronaca illustrata */
+.hero{border-bottom:6px double var(--oro)}
+.hero img{filter:sepia(.42) saturate(.88) brightness(.62) contrast(1.08)}
+.hero .txt{padding:1.4rem}
+.hero h1{
+  font-family:'UnifrakturMaguntia','Cinzel Decorative',Georgia,serif;font-weight:400;
+  font-size:clamp(2.9rem,8.5vw,5.2rem);letter-spacing:.01em;
+  padding:.35em .7em .45em;
+  background:linear-gradient(135deg,rgba(109,14,22,.55),rgba(20,14,8,.45) 55%,rgba(10,61,36,.55));
+  border:4px double var(--oro-chiaro);
+  box-shadow:0 0 0 6px rgba(20,14,8,.25),0 18px 44px rgba(0,0,0,.5);
+}
+.hero h1::after{content:"✦ ❦ ✦";font-family:Cinzel,Georgia,serif}
+.hero p{font-size:clamp(1.15rem,2.6vw,1.45rem)}
+
+/* Ogni sezione è un foglio di manoscritto */
+main{padding-top:1.6rem}
+section{
+  position:relative;margin:1.7rem 0;padding:2.4rem clamp(1.1rem,4vw,2.6rem) 1.6rem;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(185,138,47,.16),transparent 45%),
+    linear-gradient(180deg,rgba(250,243,224,.94),rgba(244,234,211,.9));
+  border:4px double var(--oro);
+  outline:2px solid rgba(163,22,33,.35);outline-offset:5px;
+  box-shadow:0 14px 34px rgba(42,33,24,.18);
+}
+section.verde{outline-color:rgba(20,102,63,.4)}
+section::after{
+  content:"❦";display:block;text-align:center;margin-top:1.4rem;
+  font-size:1.5rem;color:var(--oro);
+  text-shadow:-2.2em 0 var(--rosso),2.2em 0 var(--verde);
+}
+h2{font-family:'UnifrakturMaguntia',Cinzel,Georgia,serif;font-weight:400;font-size:clamp(2.3rem,5.5vw,3.4rem)}
+h3::before{content:"❦ ";color:var(--oro);font-size:.8em}
+.card h3::before,.timeline h3::before{content:""}
+.lead::first-letter{
+  font-family:'UnifrakturMaguntia',Georgia,serif;font-size:3.1em;
+  margin:.06em .16em 0 0;padding:.08em .14em;
+  color:var(--pergamena-chiara);
+  background:linear-gradient(135deg,var(--rosso),var(--rosso-scuro));
+  border:3px double var(--oro-chiaro);
+  box-shadow:3px 3px 0 rgba(20,102,63,.55);
+}
+section.verde .lead::first-letter{
+  background:linear-gradient(135deg,var(--verde),var(--verde-scuro));
+  box-shadow:3px 3px 0 rgba(163,22,33,.55);
+}
+
+/* Carte, immagini e gonfaloni più araldici */
+.card{border-width:4px;outline:1px solid rgba(109,91,69,.45);outline-offset:3px}
+.card img{clip-path:polygon(0 100%,0 14%,50% 0,100% 14%,100% 100%);filter:sepia(.34) saturate(.9)}
+.card .body{padding-top:1.15rem}
+figure img{padding:10px;border-width:5px;filter:sepia(.3) saturate(.92)}
+figcaption{font-family:Cinzel,Georgia,serif;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+.subnav a{filter:drop-shadow(2px 3px 3px rgba(42,33,24,.35));text-transform:uppercase}
+.gonfalone{height:46px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}
+.swatch{font-size:1.15rem;filter:drop-shadow(2px 3px 3px rgba(42,33,24,.35))}
+.note{border-width:4px;font-size:1.08rem}
+.timeline .anno{font-family:'UnifrakturMaguntia',Georgia,serif;font-weight:400;font-size:1.9rem}
+.timeline li::before{width:19px;height:19px;left:2px}
+footer strong{font-family:'UnifrakturMaguntia',Georgia,serif;font-weight:400;font-size:1.7rem}
+@media(max-width:760px){
+  .brand{font-size:2.35rem}
+  .brand::before{width:44px;height:54px}
+  section{padding:1.9rem 1rem 1.2rem;outline-offset:3px}
+  .hero h1{font-size:3rem;padding:.3em .45em .4em}
 }
