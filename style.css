@@ -115,9 +115,12 @@ p{margin:.65rem 0}
   font-family:var(--mono);font-size:.72rem;font-weight:700;
   letter-spacing:.16em;text-transform:uppercase;color:var(--rosso);
 }
-.kicker::before{content:"✳ ";color:var(--verde)}
+.kicker::before{
+  content:"";display:inline-block;width:.58em;height:.58em;margin-right:.65em;
+  background:linear-gradient(135deg,var(--rosso) 0 50%,var(--verde) 50% 100%);
+  transform:rotate(45deg);vertical-align:.08em;
+}
 section.verde .kicker{color:var(--verde)}
-section.verde .kicker::before{color:var(--rosso)}
 h1,h2,h3,h4{line-height:1.08}
 h2{
   margin:0 0 1.6rem;max-width:12ch;
@@ -153,8 +156,9 @@ strong{font-weight:600}
   text-align:center;
 }
 .hero-clean::before{
-  content:"✳";display:block;margin-bottom:1.4rem;
-  font-family:var(--mono);font-size:2rem;line-height:1;color:var(--rosso);
+  content:"";display:block;width:16px;height:16px;margin:0 auto 1.6rem;
+  background:linear-gradient(135deg,var(--rosso) 0 50%,var(--verde) 50% 100%);
+  transform:rotate(45deg);
 }
 .hero-clean h1{
   margin:0 auto;max-width:11ch;
@@ -395,3 +399,46 @@ footer a:hover{color:var(--rosso)}
 @media(max-width:580px){
   .grid-home .card img{height:auto}
 }
+
+/* Identità del Borgo in primo piano: rosso e verde predominanti */
+.bandato{height:8px}
+.brand{color:var(--rosso-scuro)}
+.brand small{color:var(--verde-scuro)}
+nav{border-color:rgba(20,102,63,.35)}
+nav>a:hover,nav summary:hover{background:var(--rosso);color:var(--crema-chiara)}
+nav a[aria-current="page"]{background:var(--verde);color:var(--crema-chiara)}
+.hero-clean h1{color:var(--rosso-scuro)}
+.hero-clean h1 span{color:var(--verde)}
+.hero-clean .colori span{border:none;color:var(--crema-chiara)}
+.hero-clean .colori .r{background:var(--rosso);color:var(--crema-chiara)}
+.hero-clean .colori .v{background:var(--verde);color:var(--crema-chiara)}
+.hero-cta .cta{
+  padding:.75rem 1.35rem;border:none;border-radius:999px;
+  background:var(--rosso);color:var(--crema-chiara);
+}
+.hero-cta .cta:hover{background:var(--verde);color:var(--crema-chiara)}
+h2{color:var(--rosso-scuro)}
+section.verde h2{color:var(--verde-scuro)}
+.subnav a{border-color:rgba(163,22,33,.45);color:var(--rosso-scuro)}
+.subnav a:nth-child(even){border-color:rgba(20,102,63,.45);color:var(--verde-scuro)}
+.subnav a:hover{background:var(--rosso);color:var(--crema-chiara)}
+.subnav a:nth-child(even):hover{background:var(--verde);color:var(--crema-chiara)}
+.subnav a:hover::after{color:var(--crema-chiara)}
+.card{border-top:6px solid var(--rosso)}
+.card:nth-child(even){border-top-color:var(--verde)}
+.grid-home .card{border-top:6px solid var(--rosso)}
+.grid-home .card:nth-child(even){border-top-color:var(--verde)}
+.card h3{color:var(--rosso-scuro)}
+.card:nth-child(even) h3{color:var(--verde-scuro)}
+.note,details.box{border-left:8px solid var(--rosso)}
+section.verde .note,section.verde details.box{border-left-color:var(--verde)}
+.restaurant-cta{
+  padding:.75rem 1.35rem;border:none;border-radius:999px;
+  background:var(--verde);color:var(--crema-chiara);
+}
+.restaurant-cta:hover{background:var(--rosso);color:var(--crema-chiara)}
+footer{
+  border-top:8px solid transparent;
+  border-image:linear-gradient(90deg,var(--rosso) 0 50%,var(--verde) 50% 100%) 1;
+}
+footer strong{color:var(--rosso-scuro)}
