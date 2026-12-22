@@ -24,7 +24,7 @@ body{
   background:var(--crema);
   color:var(--ink);
   font-family:var(--serif);
-  font-size:19px;
+  font-size:18px;
   line-height:1.72;
   -webkit-font-smoothing:antialiased;
 }
@@ -99,16 +99,16 @@ nav .sub a:hover{background:var(--crema);color:var(--rosso)}
 }
 
 /* Struttura editoriale */
-main{max-width:1240px;margin:auto;padding:0 clamp(1rem,4vw,2.5rem) 6rem}
+main{max-width:1320px;margin:auto;padding:0 clamp(1rem,4vw,2.5rem) 6rem}
 section{
-  padding:clamp(3.5rem,8vw,6.5rem) 0;
+  padding:clamp(3rem,6vw,5rem) 0;
   border-top:1px solid var(--line);
   scroll-margin-top:110px;
 }
 main>section:first-child{border-top:none}
 article{scroll-margin-top:110px;padding:1rem 0}
 .macro-sezione{scroll-margin-top:110px}
-main p,main li{max-width:72ch}
+main p,main li{max-width:82ch}
 p{margin:.65rem 0}
 .kicker{
   display:inline-block;margin-bottom:1rem;
@@ -123,8 +123,8 @@ p{margin:.65rem 0}
 section.verde .kicker{color:var(--verde)}
 h1,h2,h3,h4{line-height:1.08}
 h2{
-  margin:0 0 1.6rem;max-width:12ch;
-  font-family:var(--display);font-size:clamp(2.6rem,6vw,4.7rem);
+  margin:0 0 1.35rem;max-width:20ch;
+  font-family:var(--display);font-size:clamp(2.35rem,4.6vw,3.9rem);
   font-weight:600;letter-spacing:-.035em;color:var(--ink);
 }
 h3{
@@ -139,8 +139,8 @@ h4{
   letter-spacing:-.015em;color:var(--ink);
 }
 .lead{
-  max-width:22ch;margin:1.4rem 0 2rem;
-  font-family:var(--display);font-size:clamp(1.75rem,4vw,2.7rem);
+  max-width:42ch;margin:1.2rem 0 1.8rem;
+  font-family:var(--display);font-size:clamp(1.5rem,2.8vw,2.15rem);
   font-style:italic;font-weight:400;line-height:1.22;letter-spacing:-.025em;
 }
 ul,ol{padding-left:1.25rem}
@@ -151,8 +151,8 @@ strong{font-weight:600}
 
 /* Home: manifesto tipografico, nessuna foto di sfondo */
 .hero-clean{
-  max-width:1240px;margin:auto;
-  padding:clamp(4.5rem,11vw,8.5rem) clamp(1rem,4vw,2.5rem) clamp(3.5rem,8vw,6rem);
+  max-width:1320px;margin:auto;
+  padding:clamp(3.8rem,8vw,6.5rem) clamp(1rem,4vw,2.5rem) clamp(3.5rem,8vw,6rem);
   text-align:center;
 }
 .hero-clean::before{
@@ -161,8 +161,8 @@ strong{font-weight:600}
   transform:rotate(45deg);
 }
 .hero-clean h1{
-  margin:0 auto;max-width:11ch;
-  font-family:var(--display);font-size:clamp(3.4rem,9vw,7.2rem);
+  margin:0 auto;max-width:18ch;
+  font-family:var(--display);font-size:clamp(3.2rem,7.5vw,6.2rem);
   font-weight:600;line-height:.98;letter-spacing:-.045em;color:var(--ink);
 }
 .hero-clean h1 span{color:var(--verde);font-style:italic}
@@ -171,8 +171,8 @@ strong{font-weight:600}
   background:linear-gradient(90deg,var(--rosso) 0 50%,var(--verde) 50% 100%);
 }
 .hero-clean p{
-  margin:1.6rem auto 0;max-width:38ch;
-  font-family:var(--display);font-size:clamp(1.35rem,3vw,1.9rem);
+  margin:1.4rem auto 0;max-width:52ch;
+  font-family:var(--display);font-size:clamp(1.25rem,2.4vw,1.65rem);
   font-style:italic;line-height:1.35;color:var(--muted);
 }
 .hero-clean .colori{
@@ -276,8 +276,9 @@ figcaption{
   font-family:var(--mono);font-size:.7rem;line-height:1.6;
   letter-spacing:.08em;text-transform:uppercase;
 }
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
 .fontana-figure-portrait{max-width:560px;margin-left:auto;margin-right:auto}
+.cols p,.cols li{max-width:none}
 @media(max-width:760px){.cols{grid-template-columns:1fr}}
 
 /* Riquadri, colori e tabelle */
