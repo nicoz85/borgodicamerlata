@@ -1,11 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
 
 :root{--rosso:#a31621;--rosso-scuro:#7d1019;--verde:#14663f;--verde-scuro:#0d4d2e;--ink:#222;--muted:#5a5a5a;--bg:#faf7f1;--card:#fff;--line:#e5ddd0}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg);line-height:1.65}
+body{margin:0;font-family:'EB Garamond',Georgia,'Times New Roman',serif;font-size:1.13rem;color:var(--ink);background:var(--bg);line-height:1.65}
 .bandato{height:10px;background:repeating-linear-gradient(45deg,var(--rosso) 0 28px,#fff 28px 34px,var(--verde) 34px 62px,#fff 62px 68px)}
 header.top{position:sticky;top:0;z-index:20;background:#fffdf8;box-shadow:0 1px 6px rgba(0,0,0,.1)}
 .top .wrap{max-width:1120px;margin:auto;padding:.55rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.1rem}
-.brand{font-weight:bold;font-size:1.2rem;text-decoration:none;letter-spacing:.02em;color:var(--rosso)}
+.brand{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:1.2rem;text-decoration:none;letter-spacing:.02em;color:var(--rosso)}
 .brand span{color:var(--verde)}
 .brand small{display:block;font-size:.68rem;font-family:Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 nav{display:flex;flex-wrap:wrap;gap:.15rem .55rem;font-family:Helvetica,Arial,sans-serif;font-size:.95rem;align-items:center}
@@ -93,3 +94,5 @@ nav a[aria-current="page"]{background:var(--verde);color:#fff}
 
 /* pagine macro: spazio per il menu fisso quando si arriva da un'ancora */
 .macro-sezione{scroll-margin-top:110px}
+
+h1,h2,h3{font-family:Cinzel,Georgia,serif;letter-spacing:.01em}
