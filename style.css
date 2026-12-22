@@ -489,3 +489,38 @@ footer strong{font-family:'Cinzel Decorative',Cinzel,Georgia,serif;font-weight:7
   .restaurant .kicker{margin-left:auto}
   .restaurant-text p{margin-left:auto;margin-right:auto}
 }
+
+/* Intestazione home pulita, senza foto di sfondo */
+.home .top .wrap{padding:.85rem 1rem .65rem}
+.home .brand{font-size:clamp(1.7rem,4vw,2.2rem)}
+.home .brand::before{display:none}
+.hero-clean{
+  max-width:1120px;margin:auto;padding:3rem 1rem 2.7rem;text-align:center;
+  border-bottom:3px double var(--oro);
+}
+.hero-clean h1{
+  margin:0;font-family:'Cinzel Decorative',Cinzel,Georgia,serif;font-weight:700;
+  font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.15;color:var(--rosso-scuro);
+}
+.hero-clean h1 span{color:var(--verde-scuro)}
+.hero-rule{
+  width:128px;height:5px;margin:1.15rem auto 0;
+  background:linear-gradient(90deg,var(--rosso) 0 50%,var(--verde) 50% 100%);
+}
+.hero-clean p{
+  margin:1rem auto 0;max-width:720px;
+  font-size:clamp(1.08rem,2.4vw,1.32rem);font-style:italic;color:var(--muted);
+}
+.hero-clean .colori{margin:1.15rem auto 0;display:flex;justify-content:center;gap:.7rem}
+.hero-clean .colori span{
+  padding:.36rem 1.45rem .36rem 1.05rem;
+  font-family:Cinzel,Georgia,serif;font-weight:700;font-size:.78rem;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--pergamena-chiara);
+  clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%);
+}
+.hero-clean .colori .r{background:linear-gradient(135deg,var(--rosso-chiaro),var(--rosso-scuro))}
+.hero-clean .colori .v{background:linear-gradient(135deg,var(--verde-chiaro),var(--verde-scuro))}
+@media(max-width:760px){
+  .hero-clean{padding:2.2rem 1rem 2rem}
+  .hero-clean h1{font-size:2.35rem}
+}
