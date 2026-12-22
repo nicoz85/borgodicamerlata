@@ -379,3 +379,19 @@ footer a:hover{color:var(--rosso)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+/* Home: quattro richiami uguali */
+.grid-home{align-items:stretch}
+.grid-home .card{
+  display:flex;flex-direction:column;height:100%;
+  overflow:hidden;border:1px solid var(--line);border-radius:28px;
+  background:var(--crema-chiara);
+}
+.grid-home .card img,
+.grid-home .card:nth-child(even) img{
+  width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:0;
+}
+.grid-home .card .body{flex:1;padding:1.25rem}
+@media(max-width:580px){
+  .grid-home .card img{height:auto}
+}
