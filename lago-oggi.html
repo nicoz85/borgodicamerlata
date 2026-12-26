@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il lago oggi — Borgo di Camerlata</title>
+<meta name="description" content="Il Lago di Como oggi: meteo a Como, qualità dell’aria e pollini, livello del lago, fine settimana, sole, luna, festività e terremoti recenti.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bandato"></div>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">Borgo di <span>Camerlata</span><small>borgodicamerlata · Rosso e Verde · Como</small></a>
+<nav aria-label="Menu principale">
+<a href="index.html">Home</a>
+<details><summary>Il Borgo ▾</summary><div class="sub"><a href="borgo.html">Il Borgo</a><a href="borgo.html#gare">Le Gare</a><a href="borgo.html#eventi">Eventi del Borgo</a></div></details>
+<details><summary>Il Palio ▾</summary><div class="sub"><a href="palio.html">Il Palio</a><a href="palio.html#storia">Storia e Leggenda</a><a href="palio.html#cronologia">Cronologia 1127–1981</a><a href="palio.html#protagonisti">I Protagonisti</a><a href="palio.html#camerlata">Camerlata</a><a href="palio.html#castello">Il Castello</a><a href="borgo.html#gare">Le Gare</a></div></details>
+<details><summary>Il quartiere ▾</summary><div class="sub"><a href="quartiere.html">Il quartiere</a><a href="quartiere.html#storia">Storia e Leggenda</a><a href="quartiere.html#fontana">La Fontana di Camerlata</a><a href="quartiere.html#castello">Il castello Baradello</a><a href="quartiere.html#vivere-camerlata">Vivere Camerlata: Guida ai Servizi</a><a href="quartiere.html#servizi">Servizi</a></div></details>
+<details><summary>Il Lago ▾</summary><div class="sub"><a href="lago.html">Il Lago</a><a href="lago.html#spiagge">Le Spiagge</a><a href="lago.html#cucina">Cucina Tipica</a><a href="lago.html#ville">Le Ville</a><a href="lago.html#lucie">Le Lucie</a><a href="lago.html#funicolare-faro">Funicolare e Faro</a><a href="lago.html#isola-comacina">L’Isola Comacina</a><a href="lago.html#nesso">Orrido di Nesso</a><a href="lago.html#traversata">La Traversata</a><a href="lago-oggi.html">Il lago oggi</a><a href="webcam.html">Webcam del lago</a></div></details>
+<a href="link-esterni.html">Link Esterni</a>
+</nav></div></header>
+<main>
+<section>
+<span class="kicker">Dati in diretta</span>
+<h2>Il lago oggi</h2>
+<p class="lead">Meteo, aria, livello del lago e cielo sopra Como, aggiornati dalle fonti ufficiali.</p>
+<div class="oggi-grid">
+<div class="oggi-card" id="card-meteo"><h3>Meteo a Como</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
+<div class="oggi-card" id="card-lago"><h3>Livello del lago</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
+<div class="oggi-card" id="card-aria"><h3>Aria, pollini e UV</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
+<div class="oggi-card" id="card-weekend"><h3>Fine settimana</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
+<div class="oggi-card" id="card-cielo"><h3>Sole, luna e festività</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
+<div class="oggi-card" id="card-terremoti"><h3>Terremoti recenti</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
+</div>
+<p>Le <a href="webcam.html">webcam del lago</a> mostrano gli scatti in diretta da Brunate all’alto lago.</p>
+</section>
+<script>
+"use strict";
+var WMO={0:"sereno",1:"quasi sereno",2:"parzialmente nuvoloso",3:"nuvoloso",45:"nebbia",48:"nebbia con brina",51:"pioviggine leggera",53:"pioviggine",55:"pioviggine intensa",56:"pioviggine gelata",57:"pioviggine gelata",61:"pioggia leggera",63:"pioggia",65:"pioggia forte",66:"pioggia gelata",67:"pioggia gelata",71:"neve leggera",73:"neve",75:"neve forte",77:"granuli di neve",80:"rovesci leggeri",81:"rovesci",82:"rovesci violenti",85:"rovesci di neve",86:"rovesci di neve",95:"temporale",96:"temporale con grandine",99:"temporale con grandine"};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ora(d){return d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});}
+function setCard(id,html,fonte){var c=document.getElementById(id);
+ c.querySelector(".oggi-body").innerHTML=html;
+ c.querySelector(".fonte").textContent=fonte;}
+function errore(id,fonte){setCard(id,"<p>Dati non disponibili per ora. Riprova più tardi.</p>",fonte);}
+function getJSON(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("http");return r.json();});}
+var COMO={lat:45.8081,lon:9.0852};
+function meteoUrl(lat,lon,days){return "https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+ "&timezone=Europe%2FRome&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,precipitation"+
+ "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days="+days;}
+var cieloDati=null;
+getJSON(meteoUrl(COMO.lat,COMO.lon,7)).then(function(d){
+ var c=d.current,giorni="";
+ for(var i=0;i<d.daily.time.length;i++){
+  var data=new Date(d.daily.time[i]+"T12:00:00");
+  giorni+="<tr><td>"+esc(data.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}))+"</td><td>"+esc(WMO[d.daily.weather_code[i]]||"—")+"</td><td>"+Math.round(d.daily.temperature_2m_min[i])+"° / "+Math.round(d.daily.temperature_2m_max[i])+"°</td><td>pioggia "+(d.daily.precipitation_probability_max[i]==null?"—":d.daily.precipitation_probability_max[i]+"%")+"</td></tr>";}
+ setCard("card-meteo","<p class='oggi-big'>"+Math.round(c.temperature_2m)+"° <span>"+esc(WMO[c.weather_code]||"")+"</span></p>"+
+  "<p>Percepita "+Math.round(c.apparent_temperature)+"° · umidità "+Math.round(c.relative_humidity_2m)+"% · vento "+Math.round(c.wind_speed_10m)+" km/h, raffiche "+Math.round(c.wind_gusts_10m)+" km/h</p>"+
+  "<table class='oggi-table'>"+giorni+"</table>",
+  "Fonte: Open-Meteo · aggiornato alle "+ora(new Date()));
+ cieloDati=d;renderCielo();
+}).catch(function(){errore("card-meteo","Fonte: Open-Meteo");renderCielo();});
+getJSON("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+COMO.lat+"&longitude="+COMO.lon+
+ "&timezone=Europe%2FRome&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,uv_index,birch_pollen,grass_pollen,olive_pollen,ragweed_pollen,alder_pollen,mugwort_pollen")
+.then(function(d){var c=d.current;
+ var aqi=c.european_aqi,liv=aqi<=20?"buona":aqi<=40?"discreta":aqi<=60?"moderata":aqi<=80?"scarsa":aqi<=100?"molto scarsa":"pessima";
+ var pollini=[["betulla",c.birch_pollen],["graminacee",c.grass_pollen],["olivo",c.olive_pollen],["ambrosia",c.ragweed_pollen],["ontano",c.alder_pollen],["artemisia",c.mugwort_pollen]]
+  .filter(function(p){return p[1]>0;}).map(function(p){return p[0]+" "+Math.round(p[1]);}).join(" · ");
+ setCard("card-aria","<p class='oggi-big'>"+Math.round(aqi)+" <span>qualità dell’aria "+liv+"</span></p>"+
+  "<p>PM2.5 "+Math.round(c.pm2_5)+" · PM10 "+Math.round(c.pm10)+" · ozono "+Math.round(c.ozone)+" · NO₂ "+Math.round(c.nitrogen_dioxide)+" µg/m³</p>"+
+  "<p>Indice UV "+(Math.round(c.uv_index*10)/10)+"</p>"+
+  "<p>"+(pollini?"Pollini (grani/m³): "+esc(pollini):"Pollini assenti o fuori stagione.")+"</p>",
+  "Fonte: Open-Meteo, modelli CAMS Copernicus · aggiornato alle "+ora(new Date()));
+}).catch(function(){errore("card-aria","Fonte: Open-Meteo, modelli CAMS Copernicus");});
+getJSON("https://www.dati.lombardia.it/resource/647i-nhxk.json?$limit=200&idsensore=8386&idoperatore=1&$order=data%20DESC")
+.then(function(rows){rows=rows.filter(function(r){return r.stato==="VA"&&r.valore!=null;});
+ if(!rows.length)throw new Error("vuoto");
+ var ultimo=rows[0],ieri=rows[Math.min(144,rows.length-1)];
+ var delta=Math.round((parseFloat(ultimo.valore)-parseFloat(ieri.valore))*10)/10;
+ var trend=delta>0?"in salita di "+delta+" cm nelle ultime 24 ore":delta<0?"in calo di "+Math.abs(delta)+" cm nelle ultime 24 ore":"stabile nelle ultime 24 ore";
+ var quando=new Date(ultimo.data.replace(" ","T")+"Z");
+ setCard("card-lago","<p class='oggi-big'>"+Math.round(parseFloat(ultimo.valore))+" cm</p>"+
+  "<p>Livello idrometrico del Lago di Como, "+trend+".</p>",
+  "Fonte: ARPA Lombardia, open data Regione Lombardia (sensore di Valmadrera Malgrate) · ultima lettura "+quando.toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
+}).catch(function(){errore("card-lago","Fonte: ARPA Lombardia, open data Regione Lombardia");});
+function weekendCitta(nome,lat,lon){return getJSON(meteoUrl(lat,lon,7)).then(function(d){
+ var out=[];
+ for(var i=0;i<d.daily.time.length;i++){var data=new Date(d.daily.time[i]+"T12:00:00");
+  if(data.getDay()===6||data.getDay()===0){
+   out.push("<tr><td>"+esc(data.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+"</td><td>"+esc(WMO[d.daily.weather_code[i]]||"—")+"</td><td>"+Math.round(d.daily.temperature_2m_min[i])+"° / "+Math.round(d.daily.temperature_2m_max[i])+"°</td><td>pioggia "+(d.daily.precipitation_probability_max[i]==null?"—":d.daily.precipitation_probability_max[i]+"%")+"</td></tr>");
+   if(out.length===2)break;}}
+ return "<h4>"+nome+"</h4><table class='oggi-table'>"+out.join("")+"</table>";});}
+Promise.all([weekendCitta("Como",COMO.lat,COMO.lon),weekendCitta("Sondrio (Valtellina)",46.1699,9.8719)])
+.then(function(parti){setCard("card-weekend",parti.join(""),"Fonte: Open-Meteo · aggiornato alle "+ora(new Date()));})
+.catch(function(){errore("card-weekend","Fonte: Open-Meteo");});
+function pasqua(anno){var a=anno%19,b=Math.floor(anno/100),c=anno%100,d=Math.floor(b/4),e=b%4,
+ f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+ l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mese=Math.floor((h+l-7*m+114)/31),
+ giorno=((h+l-7*m+114)%31)+1;return new Date(anno,mese-1,giorno);}
+function festivita(anno){var p=pasqua(anno),lun=new Date(p);lun.setDate(p.getDate()+1);
+ return [[new Date(anno,0,1),"Capodanno"],[new Date(anno,0,6),"Epifania"],[p,"Pasqua"],[lun,"Lunedì dell’Angelo"],
+ [new Date(anno,3,25),"Festa della Liberazione"],[new Date(anno,4,1),"Festa del Lavoro"],
+ [new Date(anno,5,2),"Festa della Repubblica"],[new Date(anno,7,15),"Ferragosto"],
+ [new Date(anno,7,31),"Sant’Abbondio, patrono di Como"],[new Date(anno,10,1),"Tutti i Santi"],
+ [new Date(anno,11,7),"Sant’Ambrogio, patrono di Milano"],[new Date(anno,11,8),"Immacolata Concezione"],
+ [new Date(anno,11,25),"Natale"],[new Date(anno,11,26),"Santo Stefano"]];}
+function renderCielo(){
+ var oggi=new Date();oggi.setHours(0,0,0,0);
+ var prossime=festivita(oggi.getFullYear()).concat(festivita(oggi.getFullYear()+1))
+  .filter(function(f){return f[0]>=oggi;}).sort(function(a,b){return a[0]-b[0];})[0];
+ var sinodico=29.53058867,eta=((Date.now()/86400000)-10962.28)%sinodico;if(eta<0)eta+=sinodico;
+ var fase=eta<1.8?"luna nuova":eta<5.5?"falce crescente":eta<9.2?"primo quarto":eta<12.9?"gibbosa crescente":
+  eta<16.6?"luna piena":eta<20.3?"gibbosa calante":eta<24?"ultimo quarto":eta<27.7?"falce calante":"luna nuova";
+ var sole="";
+ if(cieloDati&&cieloDati.daily.sunrise){sole="<p>Alba "+esc(cieloDati.daily.sunrise[0].slice(11,16))+" · tramonto "+esc(cieloDati.daily.sunset[0].slice(11,16))+"</p>";}
+ setCard("card-cielo",sole+"<p>Luna: "+fase+".</p>"+
+  "<p>Prossima festività: <strong>"+esc(prossime[1])+"</strong>, "+esc(prossime[0].toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+".</p>",
+  "Alba e tramonto: Open-Meteo · luna e festività calcolate in pagina, con Sant’Abbondio (31 agosto) e Sant’Ambrogio (7 dicembre)");
+}
+renderCielo();
+function distanzaKm(lat1,lon1,lat2,lon2){var R=6371,p=Math.PI/180;
+ var a=Math.sin((lat2-lat1)*p/2)**2+Math.cos(lat1*p)*Math.cos(lat2*p)*Math.sin((lon2-lon1)*p/2)**2;
+ return 2*R*Math.asin(Math.sqrt(a));}
+fetch("https://webservices.ingv.it/fdsnws/event/1/query?format=text&orderby=time&limit=200&minlatitude=42.8&maxlatitude=48.8&minlongitude=5.1&maxlongitude=13.1&minmagnitude=2.5")
+.then(function(r){if(!r.ok)throw new Error("http");return r.text();})
+.then(function(text){var eventi=[];
+ text.split("\n").slice(1).forEach(function(line){var p=line.split("|");if(p.length<13)return;
+  var dist=distanzaKm(COMO.lat,COMO.lon,parseFloat(p[2]),parseFloat(p[3]));
+  if(dist<=300)eventi.push({quando:new Date(p[1]+"Z"),mag:parseFloat(p[10]),luogo:p[12],dist:Math.round(dist)});});
+ eventi=eventi.slice(0,5);
+ if(!eventi.length){setCard("card-terremoti","<p>Nessun terremoto di magnitudo 2.5 o superiore entro 300 km da Como negli ultimi eventi registrati.</p>",
+   "Fonte: INGV · aggiornato alle "+ora(new Date()));return;}
+ var righe=eventi.map(function(e){return "<tr><td>M "+e.mag.toFixed(1)+"</td><td>"+esc(e.luogo)+"</td><td>"+e.dist+" km da Como</td><td>"+esc(e.quando.toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+"</td></tr>";}).join("");
+ setCard("card-terremoti","<table class='oggi-table'>"+righe+"</table>",
+  "Fonte: INGV · magnitudo 2.5 o superiore entro 300 km da Como · aggiornato alle "+ora(new Date()));
+}).catch(function(){errore("card-terremoti","Fonte: INGV");});
+</script>
+</main>
+<footer>
+<p><strong>Borgo di Camerlata</strong> — rosso e verde, all’ombra del Castel Baradello.</p>
+<p><a href="index.html">Home</a> · <a href="borgo.html">Il Borgo</a> · <a href="palio.html">Il Palio</a> · <a href="quartiere.html">Il quartiere</a> · <a href="lago.html">Il Lago</a> · <a href="lago-oggi.html">Il lago oggi</a> · <a href="webcam.html">Webcam</a> · <a href="link-esterni.html">Link Esterni</a></p>
+</footer>
+</body>
+</html>

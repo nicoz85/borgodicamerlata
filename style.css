@@ -443,3 +443,27 @@ footer{
   border-image:linear-gradient(90deg,var(--rosso) 0 50%,var(--verde) 50% 100%) 1;
 }
 footer strong{color:var(--rosso-scuro)}
+
+/* Webcam del lago e Il lago oggi */
+.cam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2.2rem 1.6rem;margin:2.5rem 0}
+.cam-card{margin:0;border-top:6px solid var(--rosso)}
+.cam-card:nth-child(even){border-top-color:var(--verde)}
+.cam-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:24px 24px 24px 8px;background:var(--sabbia)}
+.cam-card figcaption{margin-top:.8rem;text-transform:none;letter-spacing:0;font-family:var(--serif);font-size:1rem;line-height:1.5}
+.cam-card figcaption strong{display:block;font-family:var(--display);font-size:1.45rem;font-style:italic;color:var(--rosso-scuro)}
+.cam-card:nth-child(even) figcaption strong{color:var(--verde-scuro)}
+.cam-card figcaption span{display:block;color:var(--muted)}
+.cam-card figcaption a{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.oggi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2.2rem 1.6rem;margin:2.5rem 0}
+.oggi-card{border:1px solid var(--line);border-top:6px solid var(--rosso);border-radius:28px;background:var(--crema-chiara);padding:1.4rem}
+.oggi-card:nth-child(even){border-top-color:var(--verde)}
+.oggi-card h3{margin-top:0}
+.oggi-card:nth-child(even) h3{color:var(--verde-scuro)}
+.oggi-big{font-family:var(--display);font-size:clamp(2.4rem,5vw,3.4rem);font-style:italic;font-weight:600;line-height:1;color:var(--rosso-scuro);margin:.4rem 0 .8rem}
+.oggi-card:nth-child(even) .oggi-big{color:var(--verde-scuro)}
+.oggi-big span{font-size:.45em}
+.oggi-table{margin:1rem 0 0;font-size:.95rem}
+.oggi-table td{padding:.45rem .5rem .45rem 0}
+.oggi-table td:first-child{font-family:var(--serif);font-size:.95rem;font-weight:600;color:var(--ink);white-space:normal}
+.fonte{margin-top:1rem;color:var(--muted);font-family:var(--mono);font-size:.68rem;line-height:1.6;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:580px){.oggi-grid,.cam-grid{grid-template-columns:1fr}}
