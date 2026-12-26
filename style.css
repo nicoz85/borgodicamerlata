@@ -485,3 +485,8 @@ footer strong{color:var(--rosso-scuro)}
   nav .sub a{padding:.7rem .8rem;font-size:1.08rem;border-bottom:1px solid var(--line)}
   nav .sub a:last-child{border-bottom:none}
 }
+
+.ultimo-aggiornamento{display:inline-block;margin:.2rem 0 1.4rem;padding:.45rem .9rem;
+ border:1px solid rgba(20,102,63,.45);border-radius:999px;background:var(--crema-chiara);
+ font-family:var(--mono);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+.ultimo-aggiornamento strong{color:var(--rosso)}

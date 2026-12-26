@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il lago oggi — Borgo di Camerlata</title>
 <meta name="description" content="Il Lago di Como oggi: meteo a Como, qualità dell’aria e pollini, livello del lago, fine settimana, sole, luna, festività e terremoti recenti.">
-<link rel="stylesheet" href="style.css?v=20261226b">
+<link rel="stylesheet" href="style.css?v=20261226c">
 </head>
 <body>
 <div class="bandato"></div>
@@ -25,6 +25,7 @@
 <span class="kicker">Dati in diretta</span>
 <h2>Il lago oggi</h2>
 <p class="lead">Meteo, aria, livello del lago e cielo sopra Como, aggiornati dalle fonti ufficiali.</p>
+<p class="ultimo-aggiornamento">Ultimo aggiornamento: <strong id="ultimo-aggiornamento">in corso…</strong></p>
 <div class="oggi-grid">
 <div class="oggi-card" id="card-meteo"><h3>Meteo a Como</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
 <div class="oggi-card" id="card-lago"><h3>Livello del lago</h3><div class="oggi-body">Caricamento…</div><p class="fonte"></p></div>
@@ -39,6 +40,11 @@
 "use strict";
 var WMO={0:"sereno",1:"quasi sereno",2:"parzialmente nuvoloso",3:"nuvoloso",45:"nebbia",48:"nebbia con brina",51:"pioviggine leggera",53:"pioviggine",55:"pioviggine intensa",56:"pioviggine gelata",57:"pioviggine gelata",61:"pioggia leggera",63:"pioggia",65:"pioggia forte",66:"pioggia gelata",67:"pioggia gelata",71:"neve leggera",73:"neve",75:"neve forte",77:"granuli di neve",80:"rovesci leggeri",81:"rovesci",82:"rovesci violenti",85:"rovesci di neve",86:"rovesci di neve",95:"temporale",96:"temporale con grandine",99:"temporale con grandine"};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function timbro(){var d=new Date();
+ document.getElementById("ultimo-aggiornamento").textContent=
+ d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+
+ " alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+timbro();
 function ora(d){return d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});}
 function setCard(id,html,fonte){var c=document.getElementById(id);
  c.querySelector(".oggi-body").innerHTML=html;

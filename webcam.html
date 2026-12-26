@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Webcam del lago — Borgo di Camerlata</title>
 <meta name="description" content="Webcam del Lago di Como: scatti da Brunate, Sala Comacina, Lenno, Tremezzo, Varenna, Bellano, Colico e Domaso.">
-<link rel="stylesheet" href="style.css?v=20261226b">
+<link rel="stylesheet" href="style.css?v=20261226c">
 </head>
 <body>
 <div class="bandato"></div>
@@ -26,6 +26,7 @@
 <h2>Webcam del lago</h2>
 <p class="lead">Otto scatti dal Lago di Como, da Brunate all’alto lago.</p>
 <p>Sono fotografie aggiornate ogni pochi minuti nelle ore di luce, non video in diretta: di notte gli scatti possono fermarsi all’ultima luce del giorno. La pagina si aggiorna da sola ogni due minuti. Fonte delle immagini: <a href="https://webcam.valtline.it/webcam-lago-di-como" target="_blank" rel="noopener">Valtline Webcam</a>.</p>
+<p class="ultimo-aggiornamento">Ultimo aggiornamento: <strong id="ultimo-aggiornamento">in corso…</strong></p>
 <div class="cam-grid">
 <figure class="cam-card"><a href="https://webcam.valtline.it/webcam-como" target="_blank" rel="noopener"><img class="cam-img" data-slug="como" src="https://webcam.valtline.it/api/webcam/como/latest" alt="Webcam Como da Brunate, Lago di Como" loading="lazy"></a><figcaption><strong>Como da Brunate</strong><span>Il primo bacino, Cernobbio e il Monte Bisbino.</span><a href="https://webcam.valtline.it/webcam-como" target="_blank" rel="noopener">Pagina Valtline Webcam</a></figcaption></figure>
 <figure class="cam-card"><a href="https://webcam.valtline.it/webcam-sala-comacina" target="_blank" rel="noopener"><img class="cam-img" data-slug="sala-comacina" src="https://webcam.valtline.it/api/webcam/sala-comacina/latest" alt="Webcam Sala Comacina, Lago di Como" loading="lazy"></a><figcaption><strong>Sala Comacina</strong><span>L’Isola Comacina e il promontorio del Balbianello.</span><a href="https://webcam.valtline.it/webcam-sala-comacina" target="_blank" rel="noopener">Pagina Valtline Webcam</a></figcaption></figure>
@@ -39,7 +40,12 @@
 <p class="fonte">Scatti: Valtline Webcam. Tocca una foto per aprire la pagina della webcam con meteo e orario dello scatto.</p>
 </section>
 <script>
-function aggiornaScatti(){var t=Math.floor(Date.now()/120000);
+function timbro(){var d=new Date();
+ document.getElementById("ultimo-aggiornamento").textContent=
+ d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+
+ " alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+timbro();
+function aggiornaScatti(){timbro();var t=Math.floor(Date.now()/120000);
  document.querySelectorAll(".cam-img").forEach(function(img){
   img.src="https://webcam.valtline.it/api/webcam/"+img.dataset.slug+"/latest?t="+t;});}
 setInterval(aggiornaScatti,120000);
