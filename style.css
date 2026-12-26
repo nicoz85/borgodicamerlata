@@ -467,3 +467,21 @@ footer strong{color:var(--rosso-scuro)}
 .oggi-table td:first-child{font-family:var(--serif);font-size:.95rem;font-weight:600;color:var(--ink);white-space:normal}
 .fonte{margin-top:1rem;color:var(--muted);font-family:var(--mono);font-size:.68rem;line-height:1.6;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:580px){.oggi-grid,.cam-grid{grid-template-columns:1fr}}
+
+/* Menu cellulare: voci a tutta larghezza, sottomenu leggibili */
+@media(max-width:700px){
+  .top .wrap{padding:.8rem 1rem;gap:.6rem}
+  .brand{font-size:1.35rem}
+  .brand small{font-size:.55rem}
+  nav{display:grid;grid-template-columns:1fr 1fr;width:100%;
+      border-radius:20px;padding:.45rem;gap:.3rem;font-size:.78rem}
+  nav>a,nav summary{display:block;text-align:center;padding:.65rem .4rem;
+      border:1px solid var(--line);background:rgba(251,246,234,.85)}
+  nav details{position:static}
+  nav details[open]{grid-column:1/-1}
+  nav details[open] summary{background:var(--rosso);color:var(--crema-chiara)}
+  nav .sub{position:static;transform:none;box-shadow:none;min-width:0;
+      margin:.3rem 0 0;padding:.35rem;border-radius:16px}
+  nav .sub a{padding:.7rem .8rem;font-size:1.08rem;border-bottom:1px solid var(--line)}
+  nav .sub a:last-child{border-bottom:none}
+}
