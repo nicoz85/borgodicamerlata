@@ -49,5 +49,19 @@
 <p><strong>Borgo di Camerlata</strong> — rosso e verde, all’ombra del Castel Baradello.</p>
 <p><a href="index.html">Home</a> · <a href="borgo.html">Il Borgo</a> · <a href="palio.html">Il Palio</a> · <a href="quartiere.html">Il quartiere</a> · <a href="lago.html">Il Lago</a> · <a href="lago-oggi.html">Il lago oggi</a> · <a href="webcam.html">Webcam</a> · <a href="link-esterni.html">Link Esterni</a></p>
 </footer>
+<script>
+document.addEventListener("click",function(e){
+  var open=document.querySelectorAll("nav details[open]");
+  open.forEach(function(d){
+    if(!d.contains(e.target)) d.removeAttribute("open");
+    else if(e.target.closest("summary")){
+      document.querySelectorAll("nav details[open]").forEach(function(o){ if(o!==d) o.removeAttribute("open"); });
+    }
+  });
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") document.querySelectorAll("nav details[open]").forEach(function(d){d.removeAttribute("open");});
+});
+</script>
 </body>
 </html>
