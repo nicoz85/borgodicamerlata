@@ -90,8 +90,8 @@ function weekendCitta(nome,lat,lon){return getJSON(meteoUrl(lat,lon,7)).then(fun
    out.push("<tr><td>"+esc(data.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+"</td><td>"+esc(WMO[d.daily.weather_code[i]]||"—")+"</td><td>"+Math.round(d.daily.temperature_2m_min[i])+"° / "+Math.round(d.daily.temperature_2m_max[i])+"°</td><td>pioggia "+(d.daily.precipitation_probability_max[i]==null?"—":d.daily.precipitation_probability_max[i]+"%")+"</td></tr>");
    if(out.length===2)break;}}
  return "<h4>"+nome+"</h4><table class='oggi-table'>"+out.join("")+"</table>";});}
-Promise.all([weekendCitta("Como",COMO.lat,COMO.lon),weekendCitta("Sondrio (Valtellina)",46.1699,9.8719)])
-.then(function(parti){setCard("card-weekend",parti.join(""),"Fonte: Open-Meteo · aggiornato alle "+ora(new Date()));})
+weekendCitta("Como",COMO.lat,COMO.lon)
+.then(function(html){setCard("card-weekend",html,"Fonte: Open-Meteo · aggiornato alle "+ora(new Date()));})
 .catch(function(){errore("card-weekend","Fonte: Open-Meteo");});
 function pasqua(anno){var a=anno%19,b=Math.floor(anno/100),c=anno%100,d=Math.floor(b/4),e=b%4,
  f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
