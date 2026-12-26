@@ -502,3 +502,6 @@ nav .sub .subnested a{font-size:.95em}
   nav details[open] .sub details.nested summary{background:transparent;color:inherit}
   nav .sub .subnested a{padding:.6rem .8rem}
 }
+
+.button{display:inline-block;padding:.55rem 1.1rem;border:2px solid var(--verde);border-radius:999px;color:var(--verde-scuro);text-decoration:none;font-weight:600}
+section.rosso .button{border-color:var(--rosso);color:var(--rosso-scuro)}
