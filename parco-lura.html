@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parco del Lura — Borgo di Camerlata</title>
+<meta name="description" content="La valle del torrente Lura, un corridoio verde tra i paesi a sud di Como.">
+<link rel="stylesheet" href="style.css?v=20261226c">
+</head>
+<body>
+<div class="bandato"></div>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">Borgo di <span>Camerlata</span><small>borgodicamerlata · Rosso e Verde · Como</small></a>
+<nav aria-label="Menu principale">
+<a href="index.html">Home</a>
+<details><summary>Il Borgo ▾</summary><div class="sub"><a href="borgo.html">Il Borgo</a><a href="quartiere.html#storia">Storia e Leggenda</a><a href="quartiere.html#fontana">La Fontana di Camerlata</a><a href="quartiere.html#castello">Il Castello Baradello</a><a href="borgo.html#eventi">Eventi del Borgo</a></div></details>
+<details><summary>Il Palio ▾</summary><div class="sub"><a href="palio.html">Il Palio</a><a href="borgo.html#gare">Le Gare</a><a href="palio.html#storia">Storia e Leggenda</a><a href="palio.html#cronologia">Cronologia 1127–1981</a><a href="palio.html#protagonisti">I Protagonisti</a><a href="palio.html#camerlata">Camerlata</a><a href="palio.html#castello">Il Castello</a></div></details>
+<details><summary>Il quartiere ▾</summary><div class="sub"><a href="quartiere.html">Il quartiere</a><a href="quartiere.html#vivere-camerlata">Vivere Camerlata: Guida ai Servizi</a><a href="quartiere.html#servizi">Servizi</a><a href="centro-civico.html">Centro civico di Camerlata</a></div></details>
+<details><summary>Il Lago ▾</summary><div class="sub"><a href="lago.html">Il Lago</a><a href="lago.html#spiagge">Le Spiagge</a><a href="lago.html#cucina">Cucina Tipica</a><a href="lago.html#ville">Le Ville</a><a href="lago.html#lucie">Le Lucie</a><a href="lago.html#funicolare-faro">Funicolare e Faro</a><a href="lago.html#isola-comacina">L’Isola Comacina</a><a href="lago.html#nesso">Orrido di Nesso</a><a href="lago.html#traversata">La Traversata</a></div></details>
+<details><summary>Vivere Como ▾</summary><div class="sub"><a href="lago-oggi.html">Il lago oggi</a><a href="webcam.html">Webcam del lago</a><a href="parco-spina-verde.html">Parco Spina Verde</a><a href="parco-valle-lambro.html">Parco Valle del Lambro</a><a href="parco-pineta.html">Parco Pineta</a><a href="parco-groane-brughiera.html">Groane e Brughiera</a><a href="parco-lura.html">Parco del Lura</a><a href="parco-lago-segrino.html">Lago del Segrino</a><a href="riserva-pian-di-spagna.html">Pian di Spagna</a><a href="parco-val-sanagra.html">Val Sanagra</a></div></details>
+<a href="link-esterni.html">Link Esterni</a>
+</nav></div></header>
+
+<main>
+<section class="verde">
+<span class="kicker">Vivere Como · I parchi</span>
+<h2>Parco del Lura</h2>
+<p class="lead">La valle del torrente Lura, un corridoio verde tra i paesi a sud di Como.</p>
+<p>Il torrente Lura nasce vicino a Bizzarone e scorre verso sud attraversando paesi densamente abitati. Il parco locale protegge la sua valle: boschi di fondovalle, prati, rogge e sentieri che collegano Cadorago, Lomazzo, Bregnano, Rovellasca e gli altri comuni consorziati.</p>
+<p>È il parco di prossimità per chi abita in quella fascia della provincia: passeggiate facili, percorsi ciclabili e iniziative di educazione ambientale lungo tutto l'anno.</p>
+<p><strong>Dove:</strong> Valle del torrente Lura, da Cadorago e Lomazzo verso Saronno.</p>
+</section>
+<section>
+<span class="kicker">Da vedere e da fare</span>
+<h2>In breve</h2>
+<ul>
+<li>Sentieri lungo il torrente e nei boschi di fondovalle</li>
+<li>Percorsi ciclopedonali tra i comuni del parco</li>
+<li>Aree umide e rogge storiche</li>
+<li>Eventi e camminate guidate del Consorzio</li>
+</ul>
+<p>Questa è solo una presentazione: per sentieri, mappe, eventi, orari e regole di visita fa fede la pagina ufficiale.</p>
+<p><a class="button" href="https://www.parcolura.it/">Pagina ufficiale: Consorzio Parco del Lura</a></p>
+<p class="source-line">Presentazione originale del Borgo di Camerlata. Informazioni e aggiornamenti sul sito ufficiale del parco.</p>
+</section>
+</main>
+<footer>
+<p><strong>Borgo di Camerlata</strong> — rosso e verde, all’ombra del Castel Baradello.</p>
+<p><a href="index.html">Home</a> · <a href="borgo.html">Il Borgo</a> · <a href="palio.html">Il Palio</a> · <a href="quartiere.html">Il quartiere</a> · <a href="lago.html">Il Lago</a> · <a href="lago-oggi.html">Il lago oggi</a> · <a href="webcam.html">Webcam</a> · <a href="link-esterni.html">Link Esterni</a></p>
+</footer>
+<script>
+document.addEventListener("click",function(e){
+  var open=document.querySelectorAll("nav details[open]");
+  open.forEach(function(d){
+    if(!d.contains(e.target)) d.removeAttribute("open");
+    else if(e.target.closest("summary")){
+      document.querySelectorAll("nav details[open]").forEach(function(o){ if(o!==d) o.removeAttribute("open"); });
+    }
+  });
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") document.querySelectorAll("nav details[open]").forEach(function(d){d.removeAttribute("open");});
+});
+</script>
+</body>
+</html>
