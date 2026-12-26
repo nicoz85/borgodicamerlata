@@ -490,3 +490,15 @@ footer strong{color:var(--rosso-scuro)}
  border:1px solid rgba(20,102,63,.45);border-radius:999px;background:var(--crema-chiara);
  font-family:var(--mono);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
 .ultimo-aggiornamento strong{color:var(--rosso)}
+
+/* Sottomenu annidati nel menu Vivere Como */
+nav .sub details.nested{position:static}
+nav .sub details.nested summary{cursor:pointer;padding:.45rem .8rem;font-weight:600;list-style:none}
+nav .sub details.nested summary::-webkit-details-marker{display:none}
+nav .sub .subnested{margin:.15rem 0 .45rem .9rem;border-left:2px solid var(--line);padding-left:.35rem}
+nav .sub .subnested a{font-size:.95em}
+@media (max-width:700px){
+  nav .sub details.nested summary{padding:.7rem .8rem;font-size:1.08rem;border-bottom:1px solid var(--line)}
+  nav details[open] .sub details.nested summary{background:transparent;color:inherit}
+  nav .sub .subnested a{padding:.6rem .8rem}
+}
