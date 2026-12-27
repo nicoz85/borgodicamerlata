@@ -122,7 +122,7 @@ p{margin:.65rem 0}
 }
 section.verde .kicker{color:var(--verde)}
 h1,h2,h3,h4{line-height:1.08}
-h2{
+h1,h2{
   margin:0 0 1.35rem;max-width:20ch;
   font-family:var(--display);font-size:clamp(2.35rem,4.6vw,3.9rem);
   font-weight:600;letter-spacing:-.035em;color:var(--ink);
@@ -418,8 +418,8 @@ nav a[aria-current="page"]{background:var(--verde);color:var(--crema-chiara)}
   background:var(--rosso);color:var(--crema-chiara);
 }
 .hero-cta .cta:hover{background:var(--verde);color:var(--crema-chiara)}
-h2{color:var(--rosso-scuro)}
-section.verde h2{color:var(--verde-scuro)}
+h1,h2{color:var(--rosso-scuro)}
+section.verde h1,section.verde h2{color:var(--verde-scuro)}
 .subnav a{border-color:rgba(163,22,33,.45);color:var(--rosso-scuro)}
 .subnav a:nth-child(even){border-color:rgba(20,102,63,.45);color:var(--verde-scuro)}
 .subnav a:hover{background:var(--rosso);color:var(--crema-chiara)}
@@ -484,6 +484,7 @@ footer strong{color:var(--rosso-scuro)}
       margin:.3rem 0 0;padding:.35rem;border-radius:16px}
   nav .sub a{padding:.7rem .8rem;font-size:1.08rem;border-bottom:1px solid var(--line)}
   nav .sub a:last-child{border-bottom:none}
+  section,article,.macro-sezione{scroll-margin-top:310px}
 }
 
 .ultimo-aggiornamento{display:inline-block;margin:.2rem 0 1.4rem;padding:.45rem .9rem;

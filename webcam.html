@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Webcam del lago — Borgo di Camerlata</title>
 <meta name="description" content="Webcam del Lago di Como: scatti da Brunate, Sala Comacina, Lenno, Tremezzo, Varenna, Bellano, Colico e Domaso.">
-<link rel="stylesheet" href="style.css?v=20261226e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath d=%27M50 0 100 50 50 50Z%27 fill=%27%23a31621%27/%3E%3Cpath d=%27M0 50 50 50 50 100Z%27 fill=%27%2314663f%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body>
 <div class="bandato"></div>
@@ -17,13 +18,13 @@
 <details><summary>Il Palio ▾</summary><div class="sub"><a href="palio.html">Il Palio</a><a href="borgo.html#gare">Le Gare</a><a href="palio.html#storia">Storia e Leggenda</a><a href="palio.html#cronologia">Cronologia 1127–1981</a><a href="palio.html#protagonisti">I Protagonisti</a><a href="palio.html#camerlata">Camerlata</a><a href="palio.html#castello">Il Castello</a></div></details>
 <details><summary>Il quartiere ▾</summary><div class="sub"><a href="quartiere.html">Il quartiere</a><a href="quartiere.html#vivere-camerlata">Vivere Camerlata: Guida ai Servizi</a><a href="centro-civico.html">Centro civico di Camerlata</a></div></details>
 <details><summary>Il Lago ▾</summary><div class="sub"><a href="lago.html">Il Lago</a><a href="lago.html#spiagge">Le Spiagge</a><a href="lago.html#cucina">Cucina Tipica</a><a href="lago.html#ville">Le Ville</a><a href="lago.html#lucie">Le Lucie</a><a href="lago.html#funicolare-faro">Funicolare e Faro</a><a href="lago.html#isola-comacina">L’Isola Comacina</a><a href="lago.html#nesso">Orrido di Nesso</a><a href="lago.html#traversata">La Traversata</a></div></details>
-<details><summary>Vivere Como ▾</summary><div class="sub"><a href="lago-oggi.html">Il lago oggi</a><a href="webcam.html">Webcam del lago</a><a href="parchi.html">I parchi</a><a href="valli.html">Le valli</a><a href="cime.html">Le cime</a></div></details>
+<details><summary>Vivere Como ▾</summary><div class="sub"><a href="lago-oggi.html">Il lago oggi</a><a href="webcam.html" aria-current="page">Webcam del lago</a><a href="parchi.html">I parchi</a><a href="valli.html">Le valli</a><a href="cime.html">Le cime</a></div></details>
 <a href="link-esterni.html">Link Esterni</a>
 </nav></div></header>
 <main>
 <section>
 <span class="kicker">Il Lario in diretta</span>
-<h2>Webcam del lago</h2>
+<h1>Webcam del lago</h1>
 <p class="lead">Otto scatti dal Lago di Como, da Brunate all’alto lago.</p>
 <p>Sono fotografie aggiornate ogni pochi minuti nelle ore di luce, non video in diretta: di notte gli scatti possono fermarsi all’ultima luce del giorno. La pagina si aggiorna da sola ogni due minuti. Fonte delle immagini: <a href="https://webcam.valtline.it/webcam-lago-di-como" target="_blank" rel="noopener">Valtline Webcam</a>.</p>
 <p class="ultimo-aggiornamento">Ultimo aggiornamento: <strong id="ultimo-aggiornamento">in corso…</strong></p>
@@ -44,8 +45,12 @@ function timbro(){var d=new Date();
  document.getElementById("ultimo-aggiornamento").textContent=
  d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+
  " alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
-timbro();
-function aggiornaScatti(){timbro();var t=Math.floor(Date.now()/120000);
+document.querySelectorAll(".cam-img").forEach(function(img){
+ img.addEventListener("load",function(){timbro();img.style.display="";var n=img.parentNode.querySelector(".cam-non-disponibile");if(n)n.remove();});
+ img.addEventListener("error",function(){img.style.display="none";if(!img.parentNode.querySelector(".cam-non-disponibile")){var n=document.createElement("p");n.className="cam-non-disponibile";n.textContent="Scatto non disponibile per ora.";img.parentNode.appendChild(n);}});
+});
+setTimeout(function(){var e=document.getElementById("ultimo-aggiornamento");if(e.textContent==="in corso…")e.textContent="scatti non disponibili per ora";},15000);
+function aggiornaScatti(){var t=Math.floor(Date.now()/120000);
  document.querySelectorAll(".cam-img").forEach(function(img){
   img.src="https://webcam.valtline.it/api/webcam/"+img.dataset.slug+"/latest?t="+t;});}
 setInterval(aggiornaScatti,120000);

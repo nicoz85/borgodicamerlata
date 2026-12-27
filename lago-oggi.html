@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il lago oggi — Borgo di Camerlata</title>
 <meta name="description" content="Il Lago di Como oggi: meteo a Como, qualità dell’aria e pollini, livello del lago, fine settimana, sole, luna, festività e terremoti recenti.">
-<link rel="stylesheet" href="style.css?v=20261226e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath d=%27M50 0 100 50 50 50Z%27 fill=%27%23a31621%27/%3E%3Cpath d=%27M0 50 50 50 50 100Z%27 fill=%27%2314663f%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body>
 <div class="bandato"></div>
@@ -17,13 +18,13 @@
 <details><summary>Il Palio ▾</summary><div class="sub"><a href="palio.html">Il Palio</a><a href="borgo.html#gare">Le Gare</a><a href="palio.html#storia">Storia e Leggenda</a><a href="palio.html#cronologia">Cronologia 1127–1981</a><a href="palio.html#protagonisti">I Protagonisti</a><a href="palio.html#camerlata">Camerlata</a><a href="palio.html#castello">Il Castello</a></div></details>
 <details><summary>Il quartiere ▾</summary><div class="sub"><a href="quartiere.html">Il quartiere</a><a href="quartiere.html#vivere-camerlata">Vivere Camerlata: Guida ai Servizi</a><a href="centro-civico.html">Centro civico di Camerlata</a></div></details>
 <details><summary>Il Lago ▾</summary><div class="sub"><a href="lago.html">Il Lago</a><a href="lago.html#spiagge">Le Spiagge</a><a href="lago.html#cucina">Cucina Tipica</a><a href="lago.html#ville">Le Ville</a><a href="lago.html#lucie">Le Lucie</a><a href="lago.html#funicolare-faro">Funicolare e Faro</a><a href="lago.html#isola-comacina">L’Isola Comacina</a><a href="lago.html#nesso">Orrido di Nesso</a><a href="lago.html#traversata">La Traversata</a></div></details>
-<details><summary>Vivere Como ▾</summary><div class="sub"><a href="lago-oggi.html">Il lago oggi</a><a href="webcam.html">Webcam del lago</a><a href="parchi.html">I parchi</a><a href="valli.html">Le valli</a><a href="cime.html">Le cime</a></div></details>
+<details><summary>Vivere Como ▾</summary><div class="sub"><a href="lago-oggi.html" aria-current="page">Il lago oggi</a><a href="webcam.html">Webcam del lago</a><a href="parchi.html">I parchi</a><a href="valli.html">Le valli</a><a href="cime.html">Le cime</a></div></details>
 <a href="link-esterni.html">Link Esterni</a>
 </nav></div></header>
 <main>
 <section>
 <span class="kicker">Dati in diretta</span>
-<h2>Il lago oggi</h2>
+<h1>Il lago oggi</h1>
 <p class="lead">Meteo, aria, livello del lago e cielo sopra Como, aggiornati dalle fonti ufficiali.</p>
 <p class="ultimo-aggiornamento">Ultimo aggiornamento: <strong id="ultimo-aggiornamento">in corso…</strong></p>
 <div class="oggi-grid">
@@ -44,9 +45,9 @@ function timbro(){var d=new Date();
  document.getElementById("ultimo-aggiornamento").textContent=
  d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+
  " alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
-timbro();
 function ora(d){return d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});}
-function setCard(id,html,fonte){var c=document.getElementById(id);
+var schedeFinite=0,schedeOk=0;
+function setCard(id,html,fonte){if(id!=="card-cielo"){schedeFinite++;if(fonte.indexOf("aggiornato alle")>=0){schedeOk++;timbro();}if(schedeFinite>=5&&!schedeOk)document.getElementById("ultimo-aggiornamento").textContent="dati non disponibili per ora";}var c=document.getElementById(id);
  c.querySelector(".oggi-body").innerHTML=html;
  c.querySelector(".fonte").textContent=fonte;}
 function errore(id,fonte){setCard(id,"<p>Dati non disponibili per ora. Riprova più tardi.</p>",fonte);}
@@ -141,6 +142,7 @@ fetch("https://webservices.ingv.it/fdsnws/event/1/query?format=text&orderby=time
  setCard("card-terremoti","<table class='oggi-table'>"+righe+"</table>",
   "Fonte: INGV · magnitudo 2.5 o superiore entro 300 km da Como · aggiornato alle "+ora(new Date()));
 }).catch(function(){errore("card-terremoti","Fonte: INGV");});
+setTimeout(function(){var e=document.getElementById("ultimo-aggiornamento");if(e.textContent==="in corso…")e.textContent="dati non disponibili per ora";},15000);
 </script>
 </main>
 <footer>
