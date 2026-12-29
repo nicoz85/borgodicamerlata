@@ -1,0 +1,324 @@
+MIGRAZIONE BORGO DI CAMERLATA: DA WORDPRESS SU ARUBA A GITHUB PAGES
+Registro delle operazioni del 29 dicembre 2026 e procedura per tornare indietro
+============================================================================
+
+Scopo di questo documento
+-------------------------
+Registrare esattamente che cosa e' stato fatto il 29 dicembre 2026 per
+spostare il sito borgodicamerlata.it dal vecchio WordPress ospitato su
+Aruba al nuovo sito statico pubblicato su GitHub Pages, in modo che:
+- si capisca che cosa significano i campi e i valori toccati;
+- si possa verificare che la migrazione sia andata a buon fine;
+- si possa tornare indietro (rollback) e ripristinare la situazione
+  precedente, se serve.
+
+Documento collegato, gia' presente nel repository:
+BACKUP-E-MIGRAZIONE-DOMINIO.txt (guida generale preparata prima).
+
+Stato al momento della scrittura (29 dicembre 2026, pomeriggio)
+----------------------------------------------------------------
+- Backup WordPress completato e scaricato.
+- Dominio personalizzato impostato su GitHub.
+- Record DNS del sito modificati su Aruba.
+- Propagazione DNS in corso: GitHub segnalava ancora
+  "DNS check unsuccessful" / "NotServedByPagesError", normale nelle
+  prime ore. TTL dei record: 1 ora. GitHub dichiara che la
+  propagazione puo' richiedere fino a 24 ore.
+- Hosting e database Aruba NON cancellati: restano attivi finche' il
+  nuovo sito non e' verificato sul dominio vero per alcuni giorni.
+- Nessuna casella email attiva sul dominio (confermato da Nico):
+  la posta non e' coinvolta nella migrazione.
+
+
+1. CHE COSA E' STATO FATTO, IN ORDINE
+=====================================
+
+1.1 Backup completo di WordPress con UpdraftPlus
+-------------------------------------------------
+Dove: bacheca WordPress del vecchio sito (borgodicamerlata.it/wp-admin),
+menu UpdraftPlus.
+
+Operazioni:
+- Pulsante "Esegui il backup adesso".
+- Opzioni spuntate: includere il database E includere i file.
+- Spuntata anche l'opzione "Consenti a questo backup di essere
+  eliminato solo manualmente", cosi' UpdraftPlus non lo cancella in
+  automatico con la rotazione dei vecchi backup.
+- Backup completato con successo, dimensione totale circa 263 MB.
+- Scaricati sul computer tutti e cinque i pezzi del backup, uno per
+  pulsante nella riga del backup:
+    1) Database  (contenuti, articoli, pagine, impostazioni)
+    2) Plugin    (le estensioni installate)
+    3) Temi      (l'aspetto grafico)
+    4) Upload    (foto e media caricati; da solo circa 189,84 MB)
+    5) Altri     (il resto dei file di WordPress)
+  Nota: il singolo download "Upload" e' piu' piccolo dei 263 MB totali
+  perche' e' solo uno dei cinque pezzi; la somma dei cinque fa il totale.
+- I cinque file sono stati caricati anche su Google Drive, oltre alla
+  copia sul PC: due copie in due posti diversi.
+- I file non vanno rinominati: UpdraftPlus li riconosce dal nome in
+  caso di ripristino.
+
+Perche' serve: e' l'archivio completo del vecchio sito. Se un domani
+servisse rimettere in piedi WordPress cosi' com'era, questi cinque file
+sono tutto cio' che serve (vedi rollback, sezione 4.3).
+
+1.2 Dominio personalizzato su GitHub Pages
+------------------------------------------
+Dove: github.com, repository nicoz85/borgodicamerlata,
+Settings -> Pages -> Custom domain.
+
+Operazioni:
+- Scritto www.borgodicamerlata.it nel campo Custom domain e premuto Save.
+- GitHub ha creato da solo, nella radice del repository, un file di nome
+  CNAME contenente una sola riga: www.borgodicamerlata.it
+  (commit "Create CNAME", 80c8fe1, 29 dicembre 2026).
+- Questo file CNAME NON va cancellato ne' modificato a mano: e' la
+  dichiarazione con cui questo repository dice a GitHub "io rispondo
+  per www.borgodicamerlata.it". Se sparisce, GitHub smette di servire
+  il sito su quel dominio.
+- Ordine importante: prima si imposta il dominio su GitHub, poi si
+  cambiano i DNS. E' l'ordine raccomandato da GitHub, cosi' nessun
+  altro puo' rivendicare il dominio nel frattempo.
+- Al controllo immediato GitHub segnalava "DNS check unsuccessful":
+  atteso, perche' in quel momento i DNS puntavano ancora ad Aruba.
+
+Come fa GitHub a sapere quale progetto mostrare: ogni repository puo'
+avere il suo dominio personalizzato, dichiarato nel proprio file CNAME.
+Un dominio puo' stare su un solo repository. Altri progetti restano sui
+loro indirizzi nicoz85.github.io/nome-progetto, oppure possono avere
+altri domini comprati apposta, o sottodomini gratuiti dello stesso
+dominio (esempio: dashboard.borgodicamerlata.it verso un altro
+repository, con un solo record CNAME in piu').
+
+Chi digita borgodicamerlata.it resta su borgodicamerlata.it nella barra
+degli indirizzi: GitHub serve le pagine "dietro le quinte", ma
+l'indirizzo visibile e' il dominio proprio, con HTTPS. Non si viene
+mandati su un indirizzo github.io.
+
+1.3 Modifica dei record DNS su Aruba
+------------------------------------
+Dove: area clienti Aruba -> Hosting e Domini -> borgodicamerlata.it ->
+Pannello di Controllo -> Dominio -> Gestione DNS e Name Server.
+
+Prima di modificare sono stati controllati i record esistenti, in
+particolare i tipi A, CNAME e AAAA. Poi sono state fatte SOLO queste
+modifiche, tutte con TTL 1 ora:
+
+a) Record CNAME "www": valore cambiato
+   PRIMA:  www  CNAME  borgodicamerlata.it
+   DOPO:   www  CNAME  nicoz85.github.io
+
+b) Record A "@" (il dominio senza www): valore cambiato e aggiunti
+   altri tre record A con lo stesso nome host "@"
+   PRIMA:  @  A  89.46.104.211          (un solo record, server Aruba)
+   DOPO:   @  A  185.199.108.153
+           @  A  185.199.109.153
+           @  A  185.199.110.153
+           @  A  185.199.111.153
+
+c) Record AAAA "@": eliminato
+   PRIMA:  @  AAAA  2a00:6d40:4:1:c312:48   (indirizzo IPv6 Aruba)
+   DOPO:   nessun record AAAA per "@"
+
+Nessun altro record e' stato toccato. In particolare sono rimasti
+intatti tutti i record di servizio Aruba, tra cui:
+- A "ftp" (89.46.104.218 e 89.46.104.211)
+- A "localhost" (127.0.0.1)
+- A "mail" (62.149.128.163, 62.149.128.154, 62.149.128.160)
+- CNAME "_domainconnect", "admin", "autoconfig", "imap"
+- Record MX (scheda separata "Record MX" nel pannello)
+Non c'erano caselle email attive sul dominio, quindi la posta non era
+a rischio; i record mail/MX sono comunque stati lasciati come stavano.
+
+
+2. SPIEGAZIONE DEI CAMPI E DEI VALORI TOCCATI
+=============================================
+
+DNS in due parole: e' la rubrica di internet. Quando qualcuno scrive
+borgodicamerlata.it nel browser, il DNS dice a quale server andare a
+prendere il sito. Cambiare i record DNS significa cambiare l'indirizzo
+scritto in rubrica, senza spostare il dominio: il dominio resta
+registrato su Aruba, cambia solo dove punta.
+
+Nome host: la parte sinistra dell'indirizzo.
+- "@" significa il dominio "nudo", senza niente davanti:
+  borgodicamerlata.it
+- "www" significa www.borgodicamerlata.it
+- Altri nomi (ftp, mail, imap...) sono sottodomini di servizio.
+
+Tipo di record: che tipo di indicazione e'.
+- A: "questo nome corrisponde a questo indirizzo IP versione 4"
+  (quattro numeri separati da punti). E' l'indicazione diretta.
+- AAAA: come A, ma con indirizzo IP versione 6 (gruppi esadecimali
+  separati da due punti). Il vecchio AAAA @ puntava al server Aruba:
+  andava eliminato, altrimenti chi usa IPv6 avrebbe continuato a
+  vedere il vecchio sito WordPress anche dopo la migrazione.
+- CNAME: "questo nome e' un alias di quest'altro nome, segui lui".
+  Il www prima era alias del dominio nudo; ora e' alias di
+  nicoz85.github.io, cioe' dello spazio GitHub Pages di Nico. GitHub,
+  ricevendo la richiesta per www.borgodicamerlata.it, guarda il file
+  CNAME nei repository e serve il progetto borgodicamerlata.
+  Il dominio nudo "@" non puo' usare un CNAME (regola del DNS): per
+  questo per "@" si usano i record A con gli indirizzi IP.
+
+I quattro indirizzi 185.199.108.153 - 185.199.111.153: sono gli
+indirizzi IP pubblici ufficiali di GitHub Pages, uguali per tutti i
+siti ospitati li'. Sono quattro per ridondanza: se un server GitHub e'
+irraggiungibile, gli altri rispondono. Non sono "del sito": a
+distinguere un sito dall'altro pensa GitHub, in base al dominio
+richiesto e al file CNAME nel repository.
+
+89.46.104.211: era l'indirizzo IP del server Aruba che ospitava
+WordPress (lo stesso compare ancora nei record ftp, non toccati).
+
+TTL (Time To Live), qui 1 ora: per quanto tempo i computer e i
+provider in giro per internet possono tenere in memoria (cache) la
+vecchia indicazione prima di richiedere quella nuova. E' il motivo per
+cui la migrazione non e' istantanea: e' la "propagazione DNS". Con TTL
+1 ora la maggior parte degli aggiornamenti si vede entro qualche ora;
+GitHub dichiara fino a 24 ore per il suo controllo. Nel frattempo
+alcuni visitatori possono vedere ancora il vecchio sito e altri gia'
+il nuovo: e' normale e si risolve da solo.
+
+Enforce HTTPS: opzione in Settings -> Pages di GitHub. GitHub emette
+gratis il certificato HTTPS per il dominio personalizzato, ma solo
+dopo che il controllo DNS passa. Quando diventa selezionabile va
+spuntata: da quel momento il sito risponde solo in HTTPS (lucchetto
+nel browser) e chi scrive http:// viene rimandato a https://.
+
+
+3. VERIFICA CHE LA MIGRAZIONE SIA COMPLETA
+==========================================
+
+Da fare nelle ore/giorni successivi al 29 dicembre 2026:
+
+1. In GitHub, repository nicoz85/borgodicamerlata, Settings -> Pages:
+   premere "Check again" finche' il controllo DNS risulta superato
+   (niente piu' avviso rosso).
+2. Quando disponibile, spuntare "Enforce HTTPS".
+3. Aprire https://www.borgodicamerlata.it e https://borgodicamerlata.it
+   (senza www): deve apparire il nuovo sito statico, con lucchetto
+   HTTPS, e l'indirizzo deve restare borgodicamerlata.it.
+4. Provare anche da telefono con dati mobili (rete diversa da casa,
+   per escludere la cache del provider di casa) e navigare qualche
+   pagina interna.
+5. Lasciare passare alcuni giorni di funzionamento corretto.
+6. Solo a quel punto, su Aruba, disdire/cancellare hosting e database
+   WordPress, tenendo attivo solo il dominio. Prima della cancellazione
+   ricontrollare che i cinque file di backup siano presenti sia sul PC
+   sia su Google Drive e che si aprano (sono archivi compressi: devono
+   elencare il contenuto senza errori).
+   Attenzione: cancellare l'hosting non deve cancellare il dominio.
+   Se il pannello Aruba propone la cancellazione dell'intero servizio,
+   fermarsi e verificare che il dominio resti registrato a nome di Nico.
+
+
+4. ROLLBACK: COME TORNARE INDIETRO
+==================================
+
+Tre livelli, dal piu' semplice al piu' completo. Il livello 4.1 basta
+finche' hosting e database Aruba esistono ancora (cioe' finche' non
+vengono cancellati al punto 3.6). Dopo la cancellazione serve anche
+il livello 4.3.
+
+4.1 Ripristinare i DNS su Aruba (torna il vecchio WordPress)
+------------------------------------------------------------
+Dove: area clienti Aruba -> Hosting e Domini -> borgodicamerlata.it ->
+Pannello di Controllo -> Dominio -> Gestione DNS e Name Server.
+TTL da usare: 1 ora, come prima.
+
+a) Filtro CNAME, riga "www", Modifica:
+   valore da nicoz85.github.io di nuovo a borgodicamerlata.it
+b) Filtro A: eliminare tre dei quattro record "@" e lasciare/modificare
+   l'unico record "@" con valore 89.46.104.211
+   (eliminare 185.199.108.153, 185.199.109.153, 185.199.110.153,
+   185.199.111.153 e ricreare @ A 89.46.104.211, oppure modificare
+   uno dei quattro e cancellare gli altri tre: il risultato finale
+   deve essere un solo record A "@" = 89.46.104.211).
+c) Aggiungi record: tipo AAAA, nome host "@",
+   valore 2a00:6d40:4:1:c312:48
+d) Non toccare gli altri record (ftp, mail, imap, MX ecc.): non sono
+   mai stati modificati.
+e) Attendere la propagazione (TTL 1 ora, qualche ora in pratica):
+   borgodicamerlata.it tornera' a mostrare il WordPress su Aruba,
+   purche' hosting e database siano ancora attivi.
+
+4.2 Togliere il dominio personalizzato da GitHub
+------------------------------------------------
+Da fare solo se si abbandona del tutto GitHub Pages per questo dominio,
+e DOPO aver ripristinato i DNS (4.1), mai prima:
+- github.com, repository nicoz85/borgodicamerlata,
+  Settings -> Pages -> Custom domain -> Remove.
+- GitHub rimuove da solo il file CNAME dal repository.
+- Il sito statico resta raggiungibile all'indirizzo
+  https://nicoz85.github.io/borgodicamerlata/ finche' GitHub Pages
+  resta attivo sul repository.
+Se invece si vuole solo sospendere temporaneamente, il solo rollback
+DNS (4.1) basta: lasciare il dominio impostato su GitHub non fa danni,
+perche' nessun DNS puntera' piu' li'.
+
+4.3 Ripristinare WordPress dal backup UpdraftPlus
+-------------------------------------------------
+Serve solo se hosting/database Aruba sono stati cancellati o il
+WordPress esistente e' danneggiato.
+
+Prerequisiti:
+- Un hosting con WordPress installato (Aruba o altro) e accesso alla
+  sua bacheca.
+- I cinque file di backup del 29 dicembre 2026 (Database, Plugin, Temi,
+  Upload, Altri; totale circa 263 MB), dal PC o da Google Drive,
+  con i nomi originali non modificati.
+
+Procedura:
+1. Nel nuovo WordPress installare il plugin UpdraftPlus (gratuito).
+2. Menu UpdraftPlus -> scheda "Backup esistenti" ->
+   "Carica i file di backup" (Upload backup files) e caricare tutti e
+   cinque i file. In alternativa caricarli via FTP nella cartella
+   wp-content/updraft/ del nuovo hosting.
+3. Quando il backup compare nell'elenco, premere "Ripristina"
+   (Restore), spuntare tutte le componenti (database, plugin, temi,
+   upload, altri) e confermare.
+4. A ripristino finito, accedere con le vecchie credenziali WordPress
+   (il database ripristinato contiene i vecchi utenti).
+5. Se il dominio del nuovo hosting e' diverso da borgodicamerlata.it,
+   UpdraftPlus gratuito puo' richiedere la correzione degli indirizzi
+   nel database: in quel caso fermarsi e valutare (esiste la funzione
+   di ricerca/sostituzione nella versione a pagamento, oppure si
+   ripristina direttamente sul dominio definitivo).
+6. Puntare i DNS al nuovo hosting secondo le indicazioni del fornitore
+   (record A "@" verso l'IP del nuovo server, CNAME "www" come
+   indicato da lui) e attendere la propagazione.
+
+Nota: il backup contiene l'intero sito com'era il 29 dicembre 2026.
+Eventuali modifiche fatte a WordPress dopo quella data non ci sono:
+dalla migrazione in poi il sito che si aggiorna e' quello statico su
+GitHub, non piu' WordPress.
+
+
+5. RIASSUNTO PRIMA / DOPO
+=========================
+
+                         PRIMA (fino al 29/12/2026)   DOPO (migrazione)
+Dominio registrato       Aruba                        Aruba (invariato)
+Sito servito da          WordPress su hosting Aruba   GitHub Pages (statico)
+Repository sorgente      -                            nicoz85/borgodicamerlata
+Custom domain GitHub     -                            www.borgodicamerlata.it
+File CNAME nel repo      assente                      www.borgodicamerlata.it
+DNS www                  CNAME borgodicamerlata.it    CNAME nicoz85.github.io
+DNS @ (A)                89.46.104.211                185.199.108.153
+                                                      185.199.109.153
+                                                      185.199.110.153
+                                                      185.199.111.153
+DNS @ (AAAA)             2a00:6d40:4:1:c312:48        eliminato
+TTL record modificati    1 ora                        1 ora
+Altri record DNS         -                            non toccati
+Email sul dominio        nessuna attiva               nessuna attiva
+Backup vecchio sito      -                            UpdraftPlus, 5 file,
+                                                      circa 263 MB, PC + Drive
+Hosting/database Aruba   attivi                       attivi finche' il nuovo
+                                                      sito non e' verificato;
+                                                      poi da cancellare,
+                                                      tenendo solo il dominio
+
+Fine documento.
