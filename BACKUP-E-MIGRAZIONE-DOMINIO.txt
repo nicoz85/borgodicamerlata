@@ -1,0 +1,622 @@
+BACKUP WORDPRESS E MIGRAZIONE DI BORGODICAMERLATA.IT
+Guida pratica per Nico - sito statico su GitHub Pages, pagando solo il dominio
+Data della guida: 28 dicembre 2026
+Stato: SOLO GUIDA. Non eseguire i passaggi di DNS/disdetta finche' non li
+abbiamo decisi insieme. Nessuna password e' scritta in questo file.
+
+======================================================================
+0. L'IDEA IN 30 SECONDI
+======================================================================
+
+Oggi, in parole semplici, ci sono tre cose diverse che spesso si confondono:
+
+1) DOMINIO = l'indirizzo borgodicamerlata.it. E' tuo finche' paghi il
+   rinnovo annuale al registrar (oggi Aruba). Questo VA MANTENUTO.
+2) HOSTING + DATABASE = il "magazzino" Aruba dove oggi vive WordPress
+   (file + database MySQL). Per un sito statico HTML/CSS non servono piu':
+   e' questa la spesa che si puo' eliminare.
+3) DNS = la "rubrica" che dice al mondo dove si trova il sito (e dove va
+   la posta). Cambiando solo 2-3 righe della rubrica, l'indirizzo
+   borgodicamerlata.it puo' puntare a GitHub Pages invece che ad Aruba,
+   senza spostare il dominio e senza toccare la posta.
+
+Il nuovo sito statico e' gia' nel repository GitHub nicoz85/borgodicamerlata
+e si vede all'indirizzo provvisorio:
+   https://nicoz85.github.io/borgodicamerlata/
+
+Obiettivo finale:
+- https://www.borgodicamerlata.it  -> nuovo sito statico su GitHub Pages
+- borgodicamerlata.it (senza www)  -> rimanda automaticamente al www
+- posta @borgodicamerlata.it, se esiste -> resta dov'e' (non si tocca)
+- su Aruba resta pagato SOLO il dominio (piu' l'eventuale posta, se la usi)
+- hosting WordPress e database Aruba: disdetti SOLO alla fine, dopo backup
+  verificato e dopo che il nuovo sito funziona sul dominio vero da giorni.
+
+Ordine obbligatorio delle operazioni (non invertirlo):
+   A. Inventario dei servizi Aruba e foto/screenshot della zona DNS attuale
+   B. Backup completo WordPress (file + database) e sua verifica
+   C. Due copie del backup fuori da Aruba
+   D. Verifica del dominio su GitHub + impostazione dominio nel repository
+   E. Modifica DNS su Aruba (solo record del sito: A e CNAME www)
+   F. Attesa propagazione, controllo sito e HTTPS
+   G. Solo dopo giorni di funzionamento: spegnere rinnovo/disdire
+      hosting e database, mantenendo dominio (ed eventuale posta)
+
+======================================================================
+1. PRIMA DI TOCCARE QUALSIASI COSA: INVENTARIO
+======================================================================
+
+Entra nell'Area Clienti Aruba e annota (su carta o in un file tuo, MAI in
+chat e MAI in questo txt le password):
+
+[ ] Quali servizi esistono per borgodicamerlata.it, uno per uno:
+    dominio, hosting (che tipo? Linux/WordPress/Gestito?), database MySQL,
+    caselle email, PEC, backup aggiuntivi, antivirus/antispam.
+[ ] Per ciascun servizio: data di scadenza e importo di rinnovo.
+    Dominio e hosting possono scadere in date diverse ed essere fatturati
+    separatamente: controllali uno per uno.
+[ ] Se dominio, hosting e posta sono un unico "pacchetto", chiedi ad Aruba
+    (meglio per iscritto, ticket di assistenza) come si passa a
+    "solo dominio" oppure "dominio + email" senza perdere il dominio,
+    la gestione DNS e le caselle. Fallo PRIMA della scadenza: in alcuni
+    pacchetti la semplice disdetta dell'hosting potrebbe trascinare con se'
+    altri servizi. Non dare per scontato che basti spegnere un rinnovo.
+[ ] Esistono caselle email @borgodicamerlata.it che usi davvero?
+    Se si': vanno salvate (vedi punto 3.4) e il loro servizio va mantenuto
+    o sostituito prima di disdire qualunque cosa.
+[ ] Esiste una PEC sul dominio? Se si', trattala come la posta: non si
+    disdice senza un piano.
+[ ] Screenshot completi della zona DNS attuale (vedi punto 5.1) e, se il
+    pannello lo permette, esportazione della zona DNS. Servono per il
+    rollback (punto 9): senza i valori vecchi non si torna indietro.
+[ ] Screenshot delle impostazioni GitHub Pages attuali del repository.
+
+Regola di sicurezza: le password (Aruba, FTP, database, WordPress) non vanno
+scritte in questo file, non vanno incollate in chat, non vanno caricate su
+GitHub. Le digiti solo tu, nei pannelli ufficiali.
+
+======================================================================
+2. BACKUP WORDPRESS - PARTE 1: I FILE (FTP / FILE MANAGER)
+======================================================================
+
+Un backup WordPress completo e' fatto di DUE meta', entrambe indispensabili:
+- i FILE: temi, plugin, immagini caricate (cartella wp-content), ecc.
+- il DATABASE: testi delle pagine/articoli, impostazioni, utenti.
+Solo file senza database, o solo database senza file, NON basta per
+ricostruire il sito com'era.
+
+2.1 Preparazione
+----------------
+- Crea sul tuo PC una cartella con la data, per esempio:
+     Backup-borgodicamerlata-2026-12-28\
+       file-sito\
+       database\
+       note.txt        (cosa hai scaricato, quando, da dove; NO password)
+- Se WordPress e' ancora accessibile, fai anche un'esportazione extra da
+  Pannello WordPress > Strumenti > Esporta > Tutti i contenuti: scarichi un
+  file .xml con testi e riferimenti. E' un di piu' utile, NON sostituisce
+  file + database.
+
+2.2 Scaricare i file via FTP (metodo consigliato per siti con molti file)
+--------------------------------------------------------------------------
+Aruba indica questa strada per esportare i contenuti del sito:
+1. Se richiesto, abilita il tuo indirizzo IP per l'accesso FTP dal pannello
+   Aruba (guida Aruba sull'esportazione, link in fondo).
+2. Installa un client FTP gratuito, per esempio FileZilla.
+3. Configura la connessione con i parametri indicati da Aruba:
+   - Host: ftp.borgodicamerlata.it
+   - Porta: 21
+   - Protocollo: FTP
+   - Criptazione: "FTP esplicito su TLS", se disponibile
+   - Tipo di accesso: Normale
+   - Username e password: quelli del tuo account/dominio Aruba
+     (li inserisci tu nel programma; non scriverli qui)
+4. Collegati e scarica sul PC TUTTO il contenuto della cartella del sito:
+   quella che contiene wp-config.php, wp-content, wp-admin, wp-includes.
+   Spesso si chiama public_html o www, oppure e' la radice che vedi appena
+   connesso. In dubbio: scarica tutto quello che vedi, non "scegliere".
+5. Controlla che ci siano anche i file "nascosti" che iniziano con il punto,
+   in particolare .htaccess (in FileZilla: menu Server > Forza visualizzazione
+   file nascosti, se non li vedi).
+6. Non interrompere a meta': a fine scaricamento FileZilla non deve mostrare
+   trasferimenti falliti in coda. Se ce ne sono, riprova quelli.
+
+In particolare NON devono mancare:
+   wp-content/uploads/   -> immagini e allegati caricati negli anni
+   wp-content/themes/    -> il tema usato
+   wp-content/plugins/   -> i plugin
+   wp-config.php         -> configurazione (vedi avvertenza sotto)
+   .htaccess             -> regole del server (se presente)
+
+AVVERTENZA wp-config.php: dentro quel file c'e' in chiaro la password del
+database. Il file va conservato nel backup offline (serve per un eventuale
+ripristino), ma va trattato come una chiave di casa:
+- mai caricarlo su GitHub o su qualsiasi sito;
+- mai inviarlo per email/chat;
+- mai copiare la password in questo txt o in altri documenti;
+- ideale: backup conservato in una cartella/archivio protetto da password
+  o su disco esterno tenuto in casa.
+
+2.3 Alternativa: File Manager dal pannello Aruba
+------------------------------------------------
+Se il sito ha pochi file, Aruba indica anche il Filemanager integrato nel
+pannello: selezioni le cartelle, le comprimi in un archivio .zip se la
+funzione e' disponibile, scarichi lo zip sul PC e poi CANCELLI lo zip dal
+server (uno zip con dentro wp-config.php lasciato online e' un rischio).
+Per un WordPress con anni di immagini, l'FTP del punto 2.2 e' piu' affidabile.
+
+Nota sui plugin di backup (UpdraftPlus, Duplicator, ecc.): possono essere un
+terzo salvataggio comodo, ma non usarli come UNICO backup: il backup manuale
+file + database qui descritto e' quello che sai verificare e riutilizzare
+anche senza WordPress funzionante.
+
+======================================================================
+3. BACKUP WORDPRESS - PARTE 2: IL DATABASE (phpMyAdmin)
+======================================================================
+
+3.1 Capire quale database usa il sito
+-------------------------------------
+- Nel file wp-config.php scaricato c'e' una riga con DB_NAME: e' il nome del
+  database di WordPress. Leggi solo quel nome; non copiare utente/password
+  in altri documenti.
+- In alternativa, nel pannello di controllo Aruba del dominio, sezione
+  Database, vedi i database associati al dominio.
+
+3.2 Esportare il database
+-------------------------
+1. Accedi a phpMyAdmin: dal pannello Aruba (sezione Database >
+   "Vai a PHPMyAdmin" per il database giusto) oppure dalla pagina
+   mysql.aruba.it inserendo username e password DEL DATABASE
+   (sono diversi da quelli dell'Area Clienti; attenzione a maiuscole/
+   minuscole, il campo e' sensibile).
+2. Nella colonna di sinistra seleziona il database di WordPress (quello del
+   punto 3.1). Devi vedere tabelle con nomi tipo wp_posts, wp_options,
+   wp_users (il prefisso potrebbe non essere "wp_"). Annota quante tabelle
+   ci sono: ti serve per la verifica.
+3. Scheda "Esporta" (Export): metodo Rapido (Quick), formato SQL, poi
+   "Esegui" (Go). Il browser scarica un file .sql: salvalo nella cartella
+   database\ del backup.
+4. Se l'esportazione va in errore o il file risulta piccolissimo rispetto
+   alle attese, NON andare avanti: riprova, oppure apri un ticket ad Aruba
+   chiedendo l'export del database. Un database grande puo' mettere in
+   difficolta' phpMyAdmin: e' un limite noto, si risolve con l'assistenza
+   o con gli strumenti di backup database del pannello, se attivi.
+
+3.3 Eventuale backup database Aruba gia' attivo
+-----------------------------------------------
+Se sul tuo piano e' attivo il servizio di backup MySQL di Aruba, scarica
+comunque anche una copia tua in .sql come sopra: il giorno in cui disdici
+hosting/database, i backup che stanno solo sui server Aruba non sono piu'
+tuoi. Il backup che conta e' quello sul tuo disco.
+
+3.4 Se esistono caselle email @borgodicamerlata.it
+--------------------------------------------------
+- Collega le caselle a un programma di posta sul PC (Thunderbird, Outlook)
+  via IMAP e lascia che scarichi tutti i messaggi; poi copia le cartelle in
+  cartelle locali del programma, cosi' restano sul PC anche se la casella
+  online viene chiusa.
+- Annota l'elenco degli indirizzi esistenti e di eventuali alias/inoltri.
+- Finche' non hai deciso il destino della posta, NON disdire il servizio
+  email e NON toccare i record MX (punto 5.3).
+
+======================================================================
+4. VERIFICA DEL BACKUP E DUE COPIE OFFLINE
+======================================================================
+
+Un backup non verificato e' solo una speranza. Controlli minimi, tutti da
+fare PRIMA di modificare DNS o disdire servizi:
+
+[ ] La cartella file-sito\ contiene wp-content con uploads, themes, plugins;
+    aprendo a campione qualche immagine in uploads, le immagini si vedono.
+[ ] Il numero di file scaricati e la dimensione totale sono "sensati"
+    (un WordPress con anni di foto non pesa pochi kilobyte).
+[ ] Il file .sql esiste, pesa piu' di zero e aprendolo con un editor di
+    testo (Blocco note va bene, senza salvarlo) si vedono righe con
+    CREATE TABLE e INSERT INTO e i nomi delle tabelle annotati al punto 3.2.
+    Non modificarlo e non incollarne pezzi in chat: contiene anche dati
+    degli utenti del sito.
+[ ] Se hai fatto lo zip dal File Manager: lo zip si apre senza errori e
+    l'hai cancellato dal server Aruba.
+[ ] note.txt nel backup dice: data, dominio, cosa contiene ciascuna
+    cartella, numero di tabelle del database. Nessuna password.
+
+Poi fai DUE copie fuori da Aruba, in posti diversi, per esempio:
+  Copia 1: sul PC di casa (cartella documenti/backup).
+  Copia 2: su disco esterno o chiavetta USB, scollegata dopo la copia e
+           conservata in casa (o, se preferisci, archivio cifrato con
+           password su un tuo cloud privato: la password la sai solo tu).
+Verifica che anche la seconda copia si apra (apri lo zip / qualche file).
+Solo a questo punto il backup e' "fatto": prima di allora, hosting e
+database Aruba non si toccano.
+
+======================================================================
+5. IL NUOVO SITO SU GITHUB PAGES CON IL DOMINIO VERO
+======================================================================
+
+5.1 Prima: fotografa la zona DNS attuale
+----------------------------------------
+Pannello Aruba > dominio borgodicamerlata.it > Dominio >
+Gestione DNS e Name Server > Gestisci DNS.
+- Screenshot di TUTTE le sezioni: A, AAAA, CNAME, MX, TXT (SPF/DKIM/DMARC),
+  e della sezione Name Server (devono restare i Name Server Aruba: non
+  cambiarli in questa migrazione).
+- Se c'e' una funzione Redirect attiva sul dominio, segnalo: DNS e Redirect
+  si danno fastidio a vicenda; per questa migrazione deve lavorare il DNS.
+- Aruba avverte che modifiche DNS sbagliate possono rendere irraggiungibili
+  servizi collegati (posta, database, backup, statistiche...): ecco perche'
+  si toccano solo i record del sito, uno alla volta, con lo screenshot
+  dei valori vecchi davanti.
+
+Piccolo glossario DNS (basta questo):
+- Record A: collega un nome (es. il dominio senza www) a un indirizzo
+  numerico IPv4. AAAA e' la stessa cosa per IPv6.
+- Record CNAME: collega un nome (es. www) a un altro nome.
+- Record MX: dice dove consegnare la posta. NON si tocca.
+- Record TXT: testi di verifica/autenticazione (SPF, DKIM, DMARC, verifiche
+  Google/GitHub). NON si cancellano quelli esistenti.
+- TTL: per quanto tempo gli altri computer ricordano il vecchio valore.
+  E' il motivo per cui le modifiche DNS "si propagano" in ore, non in
+  secondi: GitHub indica fino a 24 ore.
+
+5.2 www o senza www? La scelta consigliata
+-------------------------------------------
+Consiglio: indirizzo principale www.borgodicamerlata.it, con
+borgodicamerlata.it (detto "apex", senza prefisso) che rimanda al www.
+Motivi: GitHub consiglia di usare sempre anche il www perche' il suo record
+CNAME e' piu' stabile nel tempo (non dipende dagli indirizzi numerici dei
+server GitHub, che potrebbero cambiare); inoltre il sito attuale e' gia'
+conosciuto come www.borgodicamerlata.it.
+Con la configurazione qui sotto, GitHub gestisce da solo il rimando
+apex -> www. (Se un domani preferissi il contrario, si scambiano i ruoli:
+dominio principale senza www e www che rimanda a lui; i record DNS da
+creare restano gli stessi, cambia solo cosa scrivi nelle impostazioni
+GitHub del punto 5.4.)
+
+5.3 Cosa NON toccare nel DNS
+----------------------------
+- Record MX e tutto cio' che riguarda la posta: mx, smtp, pop3, imap,
+  webmail (record A con questi nomi host servono alla posta Aruba).
+- Record TXT esistenti: SPF, DKIM, DMARC e verifiche varie.
+- Name Server: restano quelli Aruba.
+- Eventuali sottodomini che usi per altro (se ce ne sono, prima capiamo
+  a cosa servono).
+Si modificano SOLO: i record A/AAAA del dominio senza www e il record
+( A o CNAME ) con nome host www, cioe' quelli che oggi puntano all'hosting
+Aruba del sito WordPress. Il record ftp puo' restare finche' l'hosting
+esiste; dopo la disdetta non servira' piu', ma lasciarlo non rompe il sito.
+
+5.4 Ordine giusto lato GitHub (importante per la sicurezza)
+-----------------------------------------------------------
+GitHub raccomanda di verificare il dominio e di aggiungerlo al repository
+PRIMA di puntare il DNS, per evitare che qualcun altro possa "occupare"
+il tuo dominio su GitHub Pages nel frattempo. Quindi:
+
+Passo 1 - Verifica del dominio (una tantum, consigliata):
+  GitHub > foto profilo > Settings (impostazioni del TUO account, non del
+  repository) > Pages > Add a domain > scrivi borgodicamerlata.it.
+  GitHub mostra un record TXT da creare nel DNS Aruba, con nome host simile
+  a _github-pages-challenge-nicoz85 e un valore-codice. Crealo nel pannello
+  DNS Aruba (Aggiungi record > TXT) copiando nome e valore esattamente come
+  li mostra GitHub, aspetta qualche minuto, poi su GitHub premi Verify.
+  Questo record TXT va LASCIATO nel DNS anche in futuro.
+
+Passo 2 - Dominio personalizzato nel repository:
+  Repository nicoz85/borgodicamerlata > Settings > Pages >
+  sezione "Custom domain": scrivi www.borgodicamerlata.it e premi Save.
+  - Scrivi solo il nome, senza https:// e senza barre finali.
+  - Se il sito e' pubblicato da un branch (il nostro caso), GitHub crea da
+    solo un commit con un file chiamato CNAME (tutto maiuscolo) nella
+    radice del branch, contenente una sola riga: www.borgodicamerlata.it
+  - Quel file CNAME NON va cancellato ne' rinominato nelle modifiche
+    future del sito: e' lui a dire a GitHub "questo repository risponde
+    anche a www.borgodicamerlata.it". Se un domani il sito venisse
+    pubblicato con un workflow GitHub Actions personalizzato, il file
+    CNAME non servirebbe piu' (GitHub lo ignora in quel caso), ma finche'
+    pubblichiamo da branch deve restare li'.
+  - Nota: aggiungendo il dominio personalizzato, l'indirizzo provvisorio
+    nicoz85.github.io/borgodicamerlata/ rimandera' al dominio vero. E'
+    normale. Per questo il Passo 2 si fa quando siamo pronti a cambiare
+    il DNS subito dopo, non settimane prima.
+  - Controllo extra prima del cambio: i link interni del nuovo sito devono
+    funzionare anche senza il prefisso /borgodicamerlata/ nell'indirizzo
+    (sul dominio vero il sito sta alla radice). Questo controllo lo facciamo
+    insieme sul codice prima della migrazione.
+
+Passo 3 - Modifica DNS su Aruba (valori ufficiali GitHub Pages):
+  Nel pannello Gestione DNS Aruba, prima ELIMINA i vecchi record del sito
+  (A/AAAA del dominio senza www e A/CNAME con host www che puntano ad
+  Aruba; GitHub avverte di rimuovere eventuali record predefiniti), poi
+  crea esattamente questi:
+
+  a) Dominio senza www ("apex"): QUATTRO record A separati.
+     Nome host: vuoto oppure borgodicamerlata.it, secondo come il pannello
+     Aruba rappresenta il dominio principale (guarda come sono scritti i
+     record esistenti prima di cancellarli: usa la stessa forma).
+       Tipo A   host: (apex)   valore: 185.199.108.153
+       Tipo A   host: (apex)   valore: 185.199.109.153
+       Tipo A   host: (apex)   valore: 185.199.110.153
+       Tipo A   host: (apex)   valore: 185.199.111.153
+
+  b) Facoltativi ma consigliati, IPv6: QUATTRO record AAAA, stesso host apex:
+       Tipo AAAA   host: (apex)   valore: 2606:50c0:8000::153
+       Tipo AAAA   host: (apex)   valore: 2606:50c0:8001::153
+       Tipo AAAA   host: (apex)   valore: 2606:50c0:8002::153
+       Tipo AAAA   host: (apex)   valore: 2606:50c0:8003::153
+     Se aggiungi gli AAAA, tieni anche i quattro A (GitHub lo raccomanda).
+
+  c) www: UN record CNAME.
+       Tipo CNAME   nome host: www   nome CNAME (valore): nicoz85.github.io
+     Attenzione agli errori classici:
+     - il valore e' nicoz85.github.io e basta: SENZA /borgodicamerlata
+       (il nome del repository non va nel DNS);
+     - non usare eventuali indirizzi tipo qualcosa.pages.github.io;
+     - per www deve esistere UN SOLO record: se prima c'era un record A
+       con host www, va eliminato, non affiancato al CNAME.
+     Nel pannello Aruba: Aggiungi record > CNAME, compili Nome host,
+     Nome CNAME, TTL (lascia quello proposto) e premi Aggiungi.
+
+  d) NON creare record "jolly" tipo *.borgodicamerlata.it: GitHub li
+     sconsiglia fortemente (rischio di occupazione del dominio).
+
+  I valori qui sopra sono quelli pubblicati nella documentazione ufficiale
+  GitHub Pages alla data di questa guida: prima di inserirli, ricontrollali
+  nella pagina ufficiale (link in fondo), perche' GitHub potrebbe cambiarli.
+
+Passo 4 - Attesa e controlli:
+  - La propagazione DNS puo' richiedere fino a 24 ore (spesso molto meno).
+    Nel frattempo qualcuno puo' vedere ancora il vecchio WordPress e
+    qualcun altro gia' il nuovo sito: e' normale, non ritoccare il DNS
+    a ripetizione.
+  - Su GitHub, Settings > Pages: il controllo DNS del dominio deve andare
+    a buon fine (spunta verde). Se dopo ore segnala errore, ricontrolla
+    i record creati confrontandoli con la tabella del Passo 3 e con gli
+    screenshot di partenza (per esempio: vecchio record A rimasto, www
+    ancora come A, valore CNAME con il nome del repository).
+  - Apri https://www.borgodicamerlata.it e https://borgodicamerlata.it
+    da PC e da telefono (anche in navigazione privata / dati mobili):
+    devono mostrare il nuovo sito, il secondo deve rimandare al www.
+  - Controlla alcune pagine interne, immagini e menu da telefono.
+
+Passo 5 - HTTPS obbligatorio (Enforce HTTPS):
+  - GitHub emette gratis e in automatico il certificato HTTPS (Let's
+    Encrypt) quando il DNS e' corretto; puo' volerci da pochi minuti fino
+    a circa 24 ore perche' l'opzione diventi attiva.
+  - Appena disponibile: repository > Settings > Pages > spunta
+    "Enforce HTTPS". Da quel momento chi scrive http:// viene rimandato
+    a https:// in automatico.
+  - Se il browser segnala contenuti "misti" (lucchetto con avviso), quasi
+    sempre nel sito c'e' qualche risorsa richiamata con http:// invece di
+    https://: si corregge nel codice del sito, non nel DNS.
+  - Non comprare certificati SSL su Aruba per questo sito: con GitHub
+    Pages il certificato e' incluso e si rinnova da solo.
+
+5.5 Posta durante e dopo la migrazione
+--------------------------------------
+Cambiare i record A apex e CNAME www NON sposta la posta: la posta segue
+i record MX, che non tocchiamo. Dopo il cambio DNS fai comunque una prova:
+invia un messaggio a una casella @borgodicamerlata.it da un altro indirizzo
+e rispondi dalla casella. Se la posta smettesse di funzionare, quasi
+certamente e' stato toccato un record MX/TXT o un record A di servizio
+(mx/smtp/pop3/imap/webmail): si ripristina dai valori fotografati al
+punto 5.1 (vedi rollback, punto 9).
+
+======================================================================
+6. COSTI: COSA RESTA DA PAGARE E COSA SI ELIMINA
+======================================================================
+
+Da verificare sempre nell'Area Clienti al momento del rinnovo: prezzi e
+promozioni cambiano, e il primo anno in offerta non e' il prezzo vero.
+Conta il prezzo di RINNOVO, IVA inclusa.
+
+- GitHub Pages per il sito statico: nessun canone per il sito in un
+  repository pubblico con account gratuito, dominio personalizzato e
+  certificato HTTPS inclusi. (Se un domani GitHub cambiasse condizioni o
+  limiti, si rivaluta: il sito e' HTML statico e si sposta ovunque.)
+- Dominio .it su Aruba: la pagina ufficiale Aruba del dominio .IT indica
+  11,99 euro + IVA / anno (circa 14,63 euro IVA inclusa), con gestione
+  DNS, redirect, pannello e assistenza inclusi; eventuali promozioni sul
+  primo anno a parte. VERIFICA il rinnovo effettivo del TUO dominio in
+  Area Clienti: e' quello l'importo che conta, e potrebbe differire se
+  il dominio e' dentro un pacchetto con hosting/posta.
+- Posta, se la mantieni su Aruba: servizio a parte (dominio con email costa
+  piu' del solo dominio). Verifica in Area Clienti quanto paghi oggi e
+  quanto pagheresti per "dominio + email" senza hosting.
+- Hosting WordPress/Linux e database MySQL Aruba: e' la spesa che sparisce
+  con questa migrazione. Quanto risparmi esattamente dipende dal tuo piano
+  attuale: leggilo dalle voci di rinnovo/fattura in Area Clienti.
+- Certificato SSL: 0 euro (lo fornisce GitHub, vedi punto 5.4 Passo 5).
+
+In sintesi: a regime paghi il rinnovo annuale del dominio .it (indicativamente
+una quindicina di euro IVA inclusa su Aruba) piu' l'eventuale posta, se la vuoi
+mantenere. Niente hosting, niente database, niente SSL a pagamento.
+
+======================================================================
+7. ALTERNATIVE DI HOSTING STATICO ECONOMICO (CONFRONTO RAPIDO)
+======================================================================
+
+Il sito e' statico (HTML/CSS/immagini): puo' stare su molti servizi.
+- GitHub Pages (scelta consigliata qui): gratis per repository pubblico,
+  dominio personalizzato e HTTPS inclusi, e il sito ci e' gia' pubblicato:
+  zero spostamenti, si cambia solo il DNS. Limiti da conoscere: niente
+  codice lato server (niente PHP/database: non ci servono), sito pubblico,
+  limiti di utilizzo ragionevoli per un sito personale/associativo.
+- Altri hosting statici con piano gratuito (per esempio Cloudflare Pages,
+  Netlify, Vercel): anch'essi con dominio personalizzato e HTTPS; utili
+  come piano B se GitHub cambiasse condizioni. Condizioni e limiti dei
+  piani gratuiti cambiano nel tempo: da verificare al momento, non ora.
+- Hosting classico economico (Aruba o altri): ha senso solo se servono
+  PHP/database/WordPress. Per questo sito sarebbe pagare un servizio che
+  non usiamo: e' esattamente cio' che stiamo eliminando.
+- Server in casa / Raspberry Pi: sconsigliato per il sito pubblico
+  (linea di casa, sicurezza, continuita'): il dominio deve restare
+  raggiungibile anche quando a casa salta la corrente o la connessione.
+
+In tutti i casi il dominio resta tuo e separato dall'hosting: cambiare
+hosting statico in futuro significa solo ritoccare i record DNS del sito.
+
+======================================================================
+8. DISDIRE HOSTING E DATABASE ARUBA (SOLO ALLA FINE)
+======================================================================
+
+Condizioni TUTTE necessarie prima di disdire o spegnere rinnovi:
+[ ] Backup file + database fatto, verificato e in due copie offline (p. 2-4).
+[ ] Eventuale posta salvata e suo destino deciso (mantenuta, spostata o
+    chiusa consapevolmente).
+[ ] Nuovo sito raggiungibile su www.borgodicamerlata.it in HTTPS, con
+    Enforce HTTPS attivo, da almeno alcuni giorni (meglio 1-2 settimane
+    di funzionamento tranquillo, se la scadenza lo permette).
+[ ] Prova posta andata a buon fine dopo il cambio DNS.
+[ ] Screenshot DNS e valori vecchi conservati (per rollback).
+[ ] Chiarito con Aruba, se serve per iscritto, che disdire/spegnere il
+    rinnovo di hosting e database NON cancella dominio, gestione DNS ed
+    eventuale posta, e qual e' la procedura corretta per il tuo pacchetto
+    (semplice non-rinnovo dei singoli servizi oppure conversione a
+    "solo dominio" / "dominio + email").
+
+Poi:
+1. Spegni il rinnovo automatico SOLO di hosting e database (e di eventuali
+   extra legati all'hosting: backup hosting, statistiche, ecc.).
+2. Lascia ATTIVO il rinnovo del dominio (e della posta, se la mantieni).
+   Un dominio scaduto e' il rischio peggiore: il sito sparisce e il nome
+   puo' andare perso. Se possibile, rinnovo automatico del dominio acceso
+   e promemoria in calendario qualche settimana prima della scadenza.
+3. Se invece di aspettare la scadenza vuoi chiudere subito i servizi,
+   chiedi ad Aruba la procedura esatta: la chiusura anticipata puo'
+   richiedere moduli/recesso e non sempre da' diritto a rimborsi.
+   Spesso la strada piu' semplice e sicura e' il non-rinnovo alla scadenza.
+4. Dopo la disdetta/scadenza dell'hosting: l'accesso FTP e phpMyAdmin
+   smetteranno di funzionare e i file/database sul server Aruba verranno
+   cancellati. E' previsto: il sito vive su GitHub e il vecchio WordPress
+   vive nel tuo backup offline. Per questo il backup si fa prima.
+5. Controlla la prima fattura/rinnovo successivo: deve restare solo la voce
+   dominio (piu' eventuale posta). Se compare ancora l'hosting, apri un
+   ticket prima di pagare.
+
+Mantenere il dominio su Aruba o trasferirlo?
+- Restare su Aruba come registrar e' la scelta piu' semplice: il dominio
+  resta dove sta, cambia solo il DNS. Nessun trasferimento necessario.
+- Trasferire il dominio a un altro registrar e' possibile in futuro per
+  risparmiare qualche euro l'anno, ma e' un'operazione separata e delicata:
+  serve il codice di autorizzazione (AuthInfo) dal pannello Aruba
+  (Dominio > Codice autorizzazione; per il .it non c'e' sblocco da fare),
+  va prima ricreata l'intera zona DNS (e l'eventuale posta) dal nuovo
+  fornitore, e Aruba avverte che il trasferimento DISATTIVA hosting e
+  caselle collegate: backup completo di sito, database ed email prima di
+  iniziare. Da fare solo se il risparmio vale il rischio, e mai insieme
+  alla migrazione del sito: un cambiamento alla volta.
+
+======================================================================
+9. CHECKLIST DI ROLLBACK (SE QUALCOSA VA STORTO)
+======================================================================
+
+Scenario A - Il nuovo sito non si vede / GitHub segnala errore DNS,
+           hosting Aruba ancora attivo:
+[ ] Non disdire nulla. Ricontrolla i record creati vs tabella punto 5.4:
+    quattro A apex, eventuale AAAA, un solo CNAME www -> nicoz85.github.io,
+    nessun vecchio record A www/apex rimasto.
+[ ] Aspetta la propagazione (fino a 24 ore) prima di giudicare.
+[ ] Se devi tornare subito al vecchio WordPress: nel DNS Aruba cancella i
+    record GitHub appena creati e ricrea i vecchi record A/CNAME del sito
+    con i valori esatti degli screenshot del punto 5.1. La posta non e'
+    mai stata toccata e continua a funzionare.
+[ ] Facoltativo: su GitHub, Settings > Pages, rimuovi il dominio
+    personalizzato (il file CNAME verra' rimosso/aggiornato da GitHub);
+    il sito torna visibile all'indirizzo nicoz85.github.io/borgodicamerlata/.
+
+Scenario B - La posta smette di funzionare dopo il cambio DNS:
+[ ] Confronta MX e TXT attuali con gli screenshot: ripristina eventuali
+    record MX, SPF/DKIM/DMARC o A di servizio (mx/smtp/pop3/imap/webmail)
+    modificati per errore. Non toccare i record del sito se il sito va.
+[ ] Se non trovi l'errore, ticket Aruba indicando che hai modificato solo
+    A apex e CNAME www e chiedendo il ripristino della configurazione
+    posta predefinita per i Name Server Aruba.
+
+Scenario C - HTTPS non si attiva:
+[ ] Verifica che il controllo DNS su GitHub sia verde e che non esistano
+    record A/AAAA/CNAME in piu' per apex/www puntati altrove: record extra
+    possono impedire l'emissione del certificato.
+[ ] Aspetta fino a 24 ore; se resta bloccato, su GitHub rimuovi il dominio
+    personalizzato, salva, reinseriscilo e salva di nuovo per riavviare
+    la procedura del certificato (indicazione della documentazione GitHub).
+[ ] Contenuti misti http:// nel sito: si correggono nel codice.
+
+Scenario D - Hosting gia' disdetto e serve tornare a WordPress:
+[ ] Serve un nuovo hosting con PHP + MySQL (Aruba o altro): si riacquista,
+    si ricaricano i file del backup via FTP/File Manager, si importa il
+    file .sql in phpMyAdmin (scheda Importa), si aggiorna wp-config.php
+    con i nuovi dati del database, poi si ripunta il DNS del sito al nuovo
+    hosting. E' fattibile proprio perche' il backup e' completo e offline,
+    ma richiede tempo: ecco perche' la disdetta e' l'ultimo passo.
+
+In ogni scenario: il dominio non si cancella mai come "soluzione" a un
+problema tecnico. Finche' il dominio e' tuo e rinnovato, tutto il resto
+si puo' ricostruire.
+
+======================================================================
+10. CHECKLIST FINALE RIASSUNTIVA
+======================================================================
+
+[ ] Inventario servizi/scadenza Aruba + screenshot zona DNS
+[ ] Backup file WordPress (FTP/File Manager, incluso wp-content e
+    wp-config.php trattato come segreto)
+[ ] Export database .sql da phpMyAdmin + verifica tabelle
+[ ] Eventuale salvataggio posta IMAP sul PC
+[ ] Verifica backup + due copie offline in posti diversi
+[ ] Controllo link interni del nuovo sito senza prefisso /borgodicamerlata/
+[ ] Verifica dominio su GitHub (record TXT _github-pages-challenge-nicoz85)
+[ ] Custom domain www.borgodicamerlata.it nel repository + file CNAME presente
+[ ] DNS Aruba: 4x A apex GitHub, (4x AAAA), 1x CNAME www -> nicoz85.github.io
+[ ] MX/TXT posta e Name Server Aruba NON toccati
+[ ] Propagazione attesa, sito ok su www e apex, prova posta ok
+[ ] Enforce HTTPS attivo su GitHub Pages
+[ ] Giorni di funzionamento tranquillo
+[ ] Chiarita con Aruba la procedura "solo dominio (+ eventuale email)"
+[ ] Rinnovo automatico spento SOLO per hosting/database; dominio attivo
+[ ] Controllo prima fattura successiva: solo dominio (+ eventuale posta)
+[ ] Promemoria annuale per il rinnovo del dominio
+
+======================================================================
+11. FONTI UFFICIALI (controllate il 28 dicembre 2026)
+======================================================================
+
+GitHub Pages - dominio personalizzato, record DNS, file CNAME:
+https://github.com/github/docs/blob/main/content/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site.md
+
+GitHub Pages - verifica del dominio (record TXT, anti-occupazione):
+https://docs.github.com/en/enterprise-cloud@latest/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages
+
+GitHub Pages - HTTPS ed Enforce HTTPS:
+https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
+
+Aruba - esportazione contenuti sito, database ed email (FTP/Filemanager):
+https://guide.aruba.it/faq/hosting-e-domini/esportazione-sitoweb-database-email
+
+Aruba - accesso a phpMyAdmin (pannello database MySQL):
+https://guide.aruba.it/hosting-e-domini/database/mysql-database-backup/gestione-utilizzo-mysql/accedere-pannello-mysql
+
+Aruba Magazine - backup e ripristino sito WordPress (file FTP + database):
+https://www.aruba.it/magazine/wordpress/backup-e-ripristino-sito-wordpress.aspx
+
+Aruba - cosa sono i DNS e quali record si gestiscono (avvertenze incluse):
+https://guide.aruba.it/hosting-e-domini/gestione-dns/caratteristiche-e-accesso/cosa-e-a-cosa-serve
+
+Aruba - capire dove si trovano sito e posta dal DNS:
+https://guide.aruba.it/hosting-e-domini/gestione-dns/caratteristiche-e-accesso/capire-dove-sono-sito-e-posta
+
+Aruba - gestire un record CNAME da DNS:
+https://guide.aruba.it/hosting-e-domini/gestione-dns/gestione-name-server-e-record/gestire-record-cname
+
+Aruba - gestire i record di posta (MX) da DNS:
+https://guide.aruba.it/hosting-e-domini/gestione-dns/gestione-name-server-e-record/gestire-record-posta-mx
+
+Aruba - dominio .IT, prezzo e cosa include (verificare il rinnovo in
+Area Clienti, le promozioni del primo anno non sono il prezzo a regime):
+https://hosting.aruba.it/domini/gtld/it
+
+Aruba - codice di autorizzazione (AuthInfo) e trasferimento dominio
+(avvertenza: il trasferimento disattiva l'hosting collegato):
+https://guide.aruba.it/hosting-e-domini/gestione-domini/trasferimento-dominio/codice-autorizzazione-sblocco-dominio
+
+Nota finale: prezzi, valori DNS GitHub e schermate dei pannelli possono
+cambiare nel tempo. Prima di eseguire la migrazione, ricontrolliamo insieme
+valori e importi sulle pagine ufficiali qui sopra e nella tua Area Clienti.
