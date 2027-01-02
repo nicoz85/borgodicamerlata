@@ -11,7 +11,7 @@ Struttura semplice a macrosezioni:
 - `camerlata-in-immagini.html` — Camerlata in immagini (archivio visivo del quartiere)
 - `centro-civico.html` — Centro civico di Camerlata
 - `lago.html` — Il Lago (spiagge, cucina, ville, Lucie, funicolare e faro, Isola Comacina, Nesso, traversata)
-- `lago-oggi.html`, `webcam.html`, `parchi.html`, `valli.html`, `cime.html` — Vivere Como
+- `lago-oggi.html`, `webcam.html`, `parchi.html`, `valli.html`, `cime.html`, `sport.html` — Vivere Como
 - `link-esterni.html` — Link utili
 - `style.css` — stile condiviso, colori rosso/verde del borgo
 - `immagini/` — foto del sito; `immagini/quartiere/` — foto di Camerlata in immagini
